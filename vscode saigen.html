@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>Visual Studio Code</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--panel2:#2d2d30;--side:#181818;--border:#333;--text:#cccccc;--muted:#858585;--accent:#007acc;--accent2:#0e639c;--hover:#2a2d2e;--active:#37373d;--input:#3c3c3c;--tab:#181818;--tab-active:#1e1e1e;--status:#007acc;--shadow:0 8px 28px #0008;--font:13px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:Segoe UI,"Yu Gothic UI",Meiryo,sans-serif;font-size:var(--font);user-select:none}button,input,textarea,select{font:inherit}button{color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}.app{height:100dvh;display:flex;flex-direction:column;min-width:600px;background:var(--bg)}
+.titlebar{height:35px;flex:none;display:flex;align-items:center;background:var(--side);border-bottom:1px solid #111;gap:12px;padding:0 10px;position:relative}.brand{display:flex;align-items:center;gap:8px;min-width:132px;font-size:12px;color:#ddd}.vslogo{width:19px;height:19px;display:block}.menu{display:flex;align-items:center;gap:2px}.menu>button{height:26px;padding:0 8px;border-radius:4px;font-size:12px}.menu>button:hover,.menu>button.open{background:var(--hover)}.command-center{height:25px;position:absolute;left:50%;transform:translateX(-50%);width:min(440px,34vw);border:1px solid #454545;border-radius:6px;background:#252526;display:flex;align-items:center;gap:7px;padding:0 9px;color:#aaa;box-shadow:0 1px 3px #0003}.command-center input{background:transparent;border:0;outline:0;color:var(--text);width:100%;font-size:12px;text-align:center}.title-actions{margin-left:auto;display:flex;gap:3px}.title-actions button{width:25px;height:24px;border-radius:4px;color:#aaa}.title-actions button:hover{background:var(--hover);color:#fff}.menu-pop{position:absolute;top:31px;left:140px;z-index:80;min-width:210px;padding:5px;background:var(--panel);border:1px solid #454545;box-shadow:var(--shadow);border-radius:5px}.menu-pop button{width:100%;height:28px;text-align:left;padding:0 10px;border-radius:3px;display:flex;justify-content:space-between;align-items:center}.menu-pop button:hover{background:var(--accent2);color:#fff}.menu-pop .sep{height:1px;background:var(--border);margin:5px 3px}.shortcut{color:var(--muted);font-size:11px}
+.workbench{min-height:0;flex:1;display:flex}.activity{width:49px;flex:none;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:4px}.activity button{position:relative;width:48px;height:48px;color:#858585;display:grid;place-items:center;border-left:2px solid transparent}.activity button:hover{color:#ddd}.activity button.active{color:#fff;border-left-color:var(--accent)}.activity svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.activity .bottom{margin-top:auto}.activity .dot{position:absolute;right:4px;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.sidebar{width:252px;flex:none;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:180px;position:relative}.side-head{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 13px 0 18px;color:#bbb;font-size:11px;letter-spacing:.7px}.side-head-actions{display:flex;gap:3px}.icon-btn{width:25px;height:25px;display:grid;place-items:center;border-radius:4px;color:var(--muted)}.icon-btn:hover{background:var(--hover);color:var(--text)}.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.side-content{overflow:auto;flex:1}.section-label{height:28px;display:flex;align-items:center;padding:0 9px 0 10px;gap:5px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#bbb}.section-label .chev{font-size:10px}.tree-row{height:23px;display:flex;align-items:center;gap:6px;padding-right:8px;white-space:nowrap;cursor:pointer;color:#ccc;font-size:12px}.tree-row:hover{background:var(--hover)}.tree-row.selected{background:#37373d}.tree-row .twisty{width:13px;text-align:center;color:#aaa;font-size:10px;flex:none}.tree-row .fileico{width:15px;text-align:center;flex:none;font-size:12px}.tree-row .filename{overflow:hidden;text-overflow:ellipsis;flex:1}.tree-row .inline-actions{display:none}.tree-row:hover .inline-actions{display:flex}.tree-row .inline-actions button{font-size:12px;color:#aaa;padding:0 2px}.side-footer{border-top:1px solid var(--border);flex:none}.footer-section{height:30px;display:flex;align-items:center;padding:0 10px;gap:7px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#bbb;border-bottom:1px solid #252525;cursor:pointer}.footer-section:hover{background:var(--hover)}.footer-section span:last-child{margin-left:auto}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;background:var(--bg)}.tabsbar{height:36px;flex:none;display:flex;align-items:stretch;background:var(--tab);border-bottom:1px solid var(--border);overflow:hidden}.tabs{display:flex;align-items:stretch;overflow:auto;scrollbar-width:none;flex:1}.tabs::-webkit-scrollbar{display:none}.tab{height:36px;min-width:115px;max-width:200px;padding:0 10px;display:flex;align-items:center;gap:7px;background:var(--tab);border-right:1px solid #252525;border-top:1px solid transparent;color:#999;cursor:pointer;font-size:12px}.tab.active{background:var(--tab-active);color:#fff;border-top:1px solid var(--accent)}.tab .tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tab .dirty{width:7px;height:7px;border-radius:50%;background:#ddd}.tab .close{width:17px;height:17px;border-radius:3px;display:grid;place-items:center;opacity:0;font-size:14px}.tab:hover .close,.tab.active .close{opacity:1}.tab .close:hover{background:#555}.editor-toolbar{height:27px;flex:none;display:flex;align-items:center;padding:0 12px;gap:6px;font-size:11px;color:#aaa}.crumb{white-space:nowrap}.crumb-sep{color:#666}.toolbar-spacer{flex:1}.editor-toolbar button{font-size:11px;color:#aaa;border-radius:3px;padding:3px 6px}.editor-toolbar button:hover{background:var(--hover);color:#fff}.editor-wrap{flex:1;min-height:0;position:relative;display:flex;background:var(--bg)}#editor{width:100%;height:100%;display:none;flex:1;min-width:0}#editorSecondary{width:50%;height:100%;display:none;flex:1;min-width:0;border-left:1px solid var(--border)}.editor-wrap.split #editor{width:50%}.editor-wrap.split #editorSecondary{display:block}.fallback-editor{display:none;width:100%;height:100%;background:var(--bg);color:#d4d4d4;border:0;outline:0;resize:none;padding:12px 20px 30px 62px;font:13px/20px Consolas,"Courier New",monospace;tab-size:2;white-space:pre;overflow:auto;user-select:text}.welcome{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:auto}.welcome-inner{width:min(760px,90%);display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.welcome h1{font-weight:300;font-size:27px;margin:0 0 24px;color:#ddd}.welcome h2{font-size:15px;font-weight:400;margin:0 0 12px;color:#ddd}.welcome p{color:var(--muted);line-height:1.6}.welcome .start-link{display:flex;gap:9px;align-items:center;color:#4daafc;margin:12px 0;cursor:pointer}.welcome .start-link:hover{text-decoration:underline}.welcome .recent{font-size:12px;line-height:2}.welcome .recent button{color:#4daafc;padding:0}.welcome-logo{width:160px;opacity:.16;margin:0 auto 25px;display:block}
+.panel{height:220px;min-height:100px;max-height:65%;flex:none;border-top:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg)}.panel.hidden{display:none}.panel-head{height:35px;flex:none;display:flex;align-items:stretch;padding:0 10px;gap:18px;border-bottom:1px solid #2b2b2b}.panel-tab{font-size:11px;color:#999;letter-spacing:.5px;position:relative;padding:0 3px}.panel-tab.active{color:#eee}.panel-tab.active:after{content:"";height:1px;background:var(--accent);position:absolute;left:0;right:0;bottom:0}.panel-actions{margin-left:auto;display:flex;align-items:center;gap:2px}.panel-body{flex:1;min-height:0;overflow:auto;padding:10px 14px;font:12px/1.55 Consolas,"Courier New",monospace;user-select:text}.terminal-line{display:flex;align-items:center;gap:7px;margin:2px 0}.terminal-prompt{color:#6a9955}.terminal-input{background:transparent;border:0;outline:0;color:var(--text);font:inherit;flex:1;min-width:80px}.terminal-output{white-space:pre-wrap;color:#bbb;margin:3px 0 8px}.terminal-muted{color:#777}.preview-frame{width:100%;height:100%;border:0;background:#fff}.problems-list{font:12px/1.7 Segoe UI,sans-serif}.problem-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:3px;cursor:pointer}.problem-row:hover{background:var(--hover)}.problem-error{color:#f48771}.problem-warning{color:#cca700}
+.statusbar{height:23px;flex:none;background:var(--status);color:#fff;display:flex;align-items:center;font-size:11px;padding:0 8px;gap:13px}.statusbar .status-item{height:100%;display:flex;align-items:center;gap:5px;white-space:nowrap;padding:0 4px;cursor:pointer}.statusbar .status-item:hover{background:#ffffff25}.statusbar .push{margin-left:auto}.statusbar svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6}
+.overlay{position:fixed;inset:35px 0 23px;z-index:100;display:none;align-items:flex-start;justify-content:center;padding-top:7vh;background:#0005}.overlay.show{display:flex}.dialog{width:min(600px,90vw);max-height:80vh;background:var(--panel);border:1px solid #454545;border-radius:6px;box-shadow:var(--shadow);overflow:hidden}.dialog-input{width:100%;height:38px;background:#252526;color:#eee;border:1px solid var(--accent);outline:0;padding:0 12px;font-size:13px}.dialog-hint{font-size:11px;color:#888;padding:8px 11px 3px}.dialog-results{max-height:55vh;overflow:auto;padding:4px}.dialog-result{height:31px;display:flex;align-items:center;gap:9px;padding:0 10px;cursor:pointer;border-radius:3px}.dialog-result:hover,.dialog-result.selected{background:var(--accent2);color:#fff}.dialog-result small{margin-left:auto;color:#999}.dialog-empty{padding:18px;color:#888;text-align:center}.toast{position:fixed;right:18px;bottom:42px;z-index:150;background:var(--panel2);border:1px solid #555;border-radius:5px;padding:10px 14px;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.context-menu{position:fixed;z-index:160;min-width:170px;background:var(--panel);border:1px solid #454545;border-radius:5px;box-shadow:var(--shadow);padding:5px}.context-menu button{display:block;width:100%;text-align:left;padding:6px 10px;border-radius:3px;font-size:12px}.context-menu button:hover{background:var(--accent2);color:#fff}.context-menu .sep{height:1px;background:var(--border);margin:4px}.settings-view{width:100%;height:100%;overflow:auto;padding:22px 34px;user-select:text}.settings-view h1{font-size:22px;font-weight:400;margin:0 0 8px}.settings-view .sub{color:#888;margin-bottom:24px}.setting-row{max-width:700px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--border)}.setting-row label{display:block;color:#ddd}.setting-row small{display:block;color:#888;margin-top:4px}.setting-row select,.setting-row input{background:var(--input);color:var(--text);border:1px solid #555;border-radius:3px;padding:5px 8px;min-width:130px}.search-box{display:flex;gap:5px;padding:10px}.search-box input{min-width:0;flex:1;background:var(--input);color:var(--text);border:1px solid #555;padding:6px;border-radius:3px}.search-results{padding:0 10px}.search-result{padding:6px;cursor:pointer;border-radius:3px;color:#ccc;font-size:12px}.search-result:hover{background:var(--hover)}.search-result small{color:#888;display:block;margin-top:3px}.git-view,.extensions-view,.debug-view{padding:16px;user-select:text}.git-view h3,.extensions-view h3,.debug-view h3{font-size:13px;font-weight:500;color:#ddd}.primary-btn{background:var(--accent);color:#fff;padding:6px 12px;border-radius:3px;font-size:12px}.primary-btn:hover{background:#168bd2}.secondary-btn{border:1px solid #666;padding:5px 10px;border-radius:3px;font-size:12px}.field{background:var(--input);color:var(--text);border:1px solid #555;padding:7px;border-radius:3px;width:100%;margin:6px 0}.ext-card{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border);max-width:620px}.ext-icon{width:40px;height:40px;border-radius:6px;background:#333;display:grid;place-items:center;font-size:20px}.ext-card p{margin:5px 0;color:#888;font-size:11px}.ext-card .ext-install{margin-left:auto;align-self:center}.resize-handle{height:4px;position:absolute;top:-2px;left:0;right:0;cursor:ns-resize;z-index:3}
+body.light{--bg:#fff;--panel:#f3f3f3;--panel2:#e8e8e8;--side:#f3f3f3;--border:#d4d4d4;--text:#333;--muted:#777;--hover:#e8e8e8;--active:#ddd;--input:#fff;--tab:#ececec;--tab-active:#fff;--status:#007acc}body.light .titlebar{background:#ddd;color:#333;border-color:#ccc}body.light .brand{color:#333}body.light .command-center{background:#f6f6f6;border-color:#bbb}body.light .command-center input{color:#333}body.light .tab{border-right-color:#ddd}body.light .welcome h1,body.light .welcome h2{color:#333}body.light .menu>button:hover{background:#ccc}body.light .menu-pop{background:#f3f3f3;border-color:#bbb}body.light .menu-pop button:hover{background:var(--accent);color:#fff}body.light .tree-row{color:#333}body.light .side-head,body.light .section-label,body.light .footer-section{color:#555}
+@media(max-width:850px){.command-center{width:220px}.menu>button{padding:0 5px}.sidebar{width:220px}.brand{min-width:110px}.titlebar{gap:6px}}@media(max-width:700px){.app{min-width:0}.menu{display:none}.command-center{left:50%;width:42vw}.sidebar{width:190px}.activity{width:42px}.activity button{width:41px}.welcome-inner{grid-template-columns:1fr}.welcome-inner>div:first-child{display:none}}
+
+/* Local enhancements: persistent workspace, local agent and completion UI */
+.agent-view{padding:12px;user-select:text}.agent-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:var(--panel);border:1px solid var(--border);border-radius:5px}.agent-top strong{font-size:12px;font-weight:600}.agent-state{display:flex;align-items:center;gap:6px;color:#9cdcfe;font-size:11px}.agent-note{color:#888;font-size:11px;line-height:1.5;margin:9px 2px 12px}.agent-feed{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 315px);overflow:auto;padding:3px 1px 10px}.agent-msg{padding:8px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--border);font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.agent-msg.user{border-left:2px solid var(--accent)}.agent-msg.assistant{border-left:2px solid #4c9a6a}.agent-msg .who{font-size:10px;color:#8b8b8b;margin-bottom:4px}.agent-compose{display:flex;flex-direction:column;gap:6px;margin-top:7px}.agent-compose textarea{width:100%;min-height:66px;resize:vertical;background:var(--input);border:1px solid #555;color:var(--text);border-radius:4px;padding:7px;font:12px/1.45 inherit;user-select:text}.agent-compose button{align-self:flex-end;background:var(--accent);color:#fff;padding:6px 12px;border-radius:4px;font-size:11px}.agent-compose button:disabled{opacity:.45;cursor:not-allowed}.ext-count{font-size:11px;color:#8b8b8b;margin:8px 4px}.ext-card.installed{background:#202c25}.ext-card .ext-install{min-width:82px}.ext-card .ext-install.installed{border-color:#4c8d67;color:#8bd49d}.storage-info{color:#888;font-size:11px;padding:8px 12px;border-bottom:1px solid var(--border)}.monaco-editor .suggest-widget{display:none!important;visibility:hidden!important;pointer-events:none!important}.statusbar #statusStorage{font-size:10px;opacity:.9}
+@media(max-width:850px){.sidebar{width:220px}.menu>button{padding:0 5px}.command-center{width:min(260px,28vw)}.statusbar{gap:6px}}
+
+
+/* Ultra workbench refinement */
+.command-wrap{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:min(560px,43vw);z-index:90}
+.command-center{position:relative;left:auto;top:auto;transform:none;width:100%;height:29px;background:#252526;border:1px solid #4b4b4b;border-radius:7px;padding:0 10px;display:flex;gap:9px;align-items:center;box-shadow:0 2px 8px #0005}
+.command-center svg{width:14px;height:14px;stroke:#aaa;fill:none;stroke-width:1.5;flex:none}
+.command-center input{text-align:left;font-size:12px;min-width:0}
+.command-center kbd{font-size:10px;color:#999;white-space:nowrap;border:1px solid #555;border-radius:3px;padding:1px 4px}
+.title-actions{gap:5px}.title-actions button{width:28px;height:26px;display:grid;place-items:center}.title-actions svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.25}
+.command-palette{position:absolute;left:0;right:0;top:34px;max-height:min(460px,65vh);overflow:auto;background:var(--panel);border:1px solid #555;border-radius:7px;box-shadow:0 12px 36px #0009;padding:5px;z-index:140}
+.command-palette[hidden]{display:none}.command-palette .palette-heading{font-size:10px;letter-spacing:.7px;color:#888;padding:7px 9px 5px;text-transform:uppercase}
+.command-palette .palette-row{display:flex;align-items:center;gap:10px;min-height:31px;padding:5px 9px;border-radius:4px;cursor:pointer;font-size:12px}
+.command-palette .palette-row:hover,.command-palette .palette-row.selected{background:#094771;color:#fff}
+.command-palette .palette-icon{width:18px;text-align:center;color:#91c9f7;flex:none}.command-palette .palette-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.command-palette .palette-shortcut{color:#9a9a9a;font-size:10px}
+.completion-popup{position:absolute;z-index:130;min-width:300px;max-width:min(520px,75vw);max-height:260px;overflow:auto;background:var(--panel);border:1px solid #555;border-radius:5px;box-shadow:0 8px 26px #0009;padding:4px;display:none;font:12px/1.35 Segoe UI,"Yu Gothic UI",sans-serif}
+.completion-popup.show{display:block}.editor-wrap.has-custom-completion .monaco-editor .suggest-widget{display:none!important}.completion-item{min-height:32px;padding:5px 8px;display:flex;align-items:center;gap:9px;border-radius:3px;cursor:pointer}.completion-item.selected,.completion-item:hover{background:#094771;color:#fff}.completion-item .completion-icon{width:21px;height:21px;display:grid;place-items:center;border-radius:4px;background:#383838;color:#9cdcfe;font:11px Consolas,monospace;flex:none}.completion-item .completion-label{flex:1;min-width:0;font:12px Consolas,"Courier New",monospace;color:#e1e1e1}.completion-item .completion-detail{font-size:10px;color:#999;white-space:nowrap}.completion-item.selected .completion-detail{color:#d2eaff}
+.welcome{background:radial-gradient(ellipse at 78% 40%,#17304422,transparent 45%),var(--bg)}.welcome-inner{width:min(850px,92%);gap:clamp(24px,5vw,70px)}.welcome h1{font-size:30px;letter-spacing:-.7px}.welcome .start-link{padding:3px 0;font-size:13px}.welcome .start-link:before{content:"";width:4px;height:4px;border-radius:50%;background:#4daafc}.welcome .recent button{font-size:12px}.welcome-art{width:100%;max-width:270px;display:block;margin:5px auto 20px;filter:drop-shadow(0 12px 28px #007acc20)}
+.settings-view .setting-row select{max-width:180px}
+@media(max-width:850px){.command-wrap{width:34vw}.command-center kbd{display:none}}
+@media(max-width:700px){.command-wrap{width:42vw}.title-actions{display:none}}
+
+
+/* VS Code-like layout corrections: prevent title menu / command center overlap. */
+.titlebar{display:grid!important;grid-template-columns:auto auto minmax(170px,1fr) auto;gap:8px;padding:0 10px;align-items:center}
+.brand{min-width:132px;white-space:nowrap}
+.menu{min-width:0;gap:0;white-space:nowrap}
+.menu>button{padding:0 6px;font-size:11px;white-space:nowrap}
+.command-wrap{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:min(360px,100%)!important;max-width:100%;justify-self:center;min-width:120px;z-index:90}
+.command-center{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;min-width:0}
+.title-actions{position:relative;min-width:54px}
+@media(max-width:1050px){.titlebar{grid-template-columns:auto minmax(0,1fr) minmax(150px,250px) auto;gap:4px}.menu>button{padding:0 4px;font-size:10px}.brand{min-width:auto}.brand span{display:none}}
+@media(max-width:760px){.menu button[data-menu="Selection"],.menu button[data-menu="Terminal"]{display:none}.command-wrap{width:100%!important}.sidebar{width:205px}}
+/* Completion is our own labelled list; never expose Monaco's icon-only widget. */
+.completion-popup{position:absolute;z-index:1000!important;min-width:340px;max-width:min(520px,calc(100% - 16px));max-height:280px;overflow:auto;background:#252526;color:#ddd;border:1px solid #555;border-radius:5px;box-shadow:0 10px 32px #000b;padding:4px;display:none;font:12px/1.35 Segoe UI,"Yu Gothic UI",sans-serif;pointer-events:auto}
+.completion-popup.show{display:block!important}
+.completion-item{min-height:34px;padding:6px 9px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;border-radius:3px;cursor:pointer}
+.completion-item.selected,.completion-item:hover{background:#094771;color:#fff}
+.completion-item .completion-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:#373737;color:#9cdcfe;font:11px Consolas,monospace;flex:none}
+.completion-item .completion-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px Consolas,"Courier New",monospace;color:#f0f0f0}
+.completion-item .completion-detail{font-size:10px;color:#aaa;white-space:nowrap}
+/* Empty explorer / Welcome polish. */
+.explorer-empty{padding:18px 14px;color:var(--muted);font-size:12px;line-height:1.65}
+.explorer-empty strong{display:block;color:var(--text);font-weight:500;margin-bottom:7px}
+.explorer-empty button{display:block;width:100%;text-align:left;color:#4daafc;padding:7px 2px;border-radius:3px}
+.explorer-empty button:hover{background:var(--hover)}
+.welcome{background:radial-gradient(ellipse at 76% 42%,#17304430,transparent 48%),var(--bg)}
+.welcome-inner{width:min(900px,92%);gap:clamp(24px,5vw,76px)}
+.welcome-logo-large{width:142px;height:142px;display:block;margin:0 auto 25px;filter:drop-shadow(0 10px 28px #007acc33)}
+.welcome-shortcuts{margin-top:20px;border-top:1px solid var(--border);padding-top:12px;color:var(--muted);font-size:11px;line-height:2}
+.welcome-shortcuts kbd{font:10px Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:3px;padding:2px 5px;color:var(--text)}
+.tab .close{opacity:0;flex:none;width:20px;height:20px;font-size:15px;line-height:1;border-radius:4px}
+.tab:hover .close,.tab.active .close{opacity:1}
+.tab .close:hover{background:#4b4b4b;color:#fff}
+.problem-row{min-height:30px}
+.problem-message{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Theme palette variables. */
+body[data-theme="monokai"]{--bg:#272822;--panel:#1e1f1c;--panel2:#34352f;--side:#20211d;--border:#414239;--text:#f8f8f2;--muted:#9c9d91;--accent:#a6e22e;--accent2:#626f25;--hover:#3b3c34;--active:#494a40;--input:#3b3c34;--tab:#1e1f1c;--tab-active:#272822;--status:#414c25}
+body[data-theme="github-dark"]{--bg:#0d1117;--panel:#161b22;--panel2:#21262d;--side:#010409;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#2f81f7;--accent2:#1f6feb;--hover:#21262d;--active:#30363d;--input:#0d1117;--tab:#010409;--tab-active:#0d1117;--status:#1f6feb}
+body[data-theme="solarized-dark"]{--bg:#002b36;--panel:#073642;--panel2:#0b3d48;--side:#00252e;--border:#174b56;--text:#eee8d5;--muted:#93a1a1;--accent:#268bd2;--accent2:#126b9e;--hover:#0b414c;--active:#164d58;--input:#073642;--tab:#00252e;--tab-active:#002b36;--status:#126b9e}
+body[data-theme="quiet-light"]{--bg:#f5f5f5;--panel:#ffffff;--panel2:#eeeeee;--side:#f0f0f0;--border:#dedede;--text:#333333;--muted:#777777;--accent:#007acc;--accent2:#005a9e;--hover:#e8e8e8;--active:#dedede;--input:#ffffff;--tab:#ececec;--tab-active:#f5f5f5;--status:#007acc}
+body[data-theme="high-contrast"]{--bg:#000000;--panel:#050505;--panel2:#111111;--side:#000000;--border:#777777;--text:#ffffff;--muted:#cccccc;--accent:#ffcc00;--accent2:#806600;--hover:#242424;--active:#333333;--input:#000000;--tab:#000000;--tab-active:#080808;--status:#000000}
+body[data-theme="quiet-light"] .brand,body[data-theme="quiet-light"] .welcome h1,body[data-theme="quiet-light"] .welcome h2{color:#333}
+body[data-theme="quiet-light"] .completion-popup{background:#fff;color:#333}
+body[data-theme="quiet-light"] .completion-item .completion-label{color:#222}
+body[data-theme="quiet-light"] .completion-item .completion-icon{background:#eee;color:#075b9a}
+body[data-theme="quiet-light"] .tab.active{color:#222}
+
+
+/* Python runner: isolated output, package controls and browser Pygame surface. */
+.python-panel-body{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden;padding:0;background:var(--bg)}
+.python-panel-body.active{display:flex}
+.python-toolbar{min-height:38px;display:flex;align-items:center;gap:7px;padding:5px 10px;border-bottom:1px solid var(--border);flex:none;flex-wrap:wrap}
+.python-toolbar button,.python-package-row button{height:27px;padding:0 10px;border:1px solid #555;border-radius:4px;font-size:11px;background:var(--panel2)}
+.python-toolbar button.primary{background:#168447;border-color:#168447;color:white}
+.python-toolbar button.stop{background:#a23b3b;border-color:#a23b3b;color:white}
+.python-toolbar button:disabled{opacity:.4;cursor:default}
+.python-runtime-state{font-size:11px;color:#9cdcfe;margin-right:auto;white-space:nowrap}
+.python-workarea{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.python-console{flex:1;min-height:80px;overflow:auto;padding:9px 12px;font:12px/1.55 Consolas,"Courier New",monospace;white-space:pre-wrap;user-select:text}
+.python-output-line{white-space:pre-wrap;overflow-wrap:anywhere;margin:1px 0;color:#ccc}
+.python-output-line.stderr,.python-output-line.error{color:#f48771}
+.python-output-line.info{color:#9cdcfe}
+.python-output-line.success{color:#89d185}
+.python-game-host{height:230px;min-height:100px;flex:none;background:#101010;border-top:1px solid var(--border);display:none}
+.python-game-host.show{display:block}
+.python-game-frame{width:100%;height:100%;border:0;background:#111;display:block}
+.python-package-row{display:flex;align-items:center;gap:7px;padding:7px 10px;border-top:1px solid var(--border);flex:none}
+.python-package-row input{height:27px;min-width:80px;flex:1;max-width:300px;background:var(--input);border:1px solid #555;border-radius:4px;color:var(--text);padding:0 8px;font-size:11px;outline:none}
+.python-footnote{font:10px/1.5 Segoe UI,sans-serif;color:#888;padding:5px 10px;border-top:1px solid #292929;flex:none}
+
+
+/* Native Linux Python bridge for real Tkinter desktop windows. */
+.python-bridge-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--border);font:11px Segoe UI,sans-serif;flex:none}
+.python-bridge-bar .bridge-title{font-weight:600;color:var(--text);white-space:nowrap}
+.python-bridge-bar input{height:26px;min-width:145px;max-width:280px;flex:1;background:var(--input);border:1px solid #555;border-radius:4px;color:var(--text);padding:0 8px;font:11px Consolas,monospace}
+.python-bridge-bar button{height:26px;padding:0 9px;border:1px solid #555;border-radius:4px;background:var(--panel2);font-size:11px;white-space:nowrap}
+.python-bridge-bar button.primary{background:#0e639c;border-color:#0e639c;color:#fff}
+.python-bridge-state{color:#999;min-width:145px;flex:1;line-height:1.35}
+.python-bridge-state.connected{color:#89d185}.python-bridge-state.warning{color:#e5c07b}
+.python-bridge-help{padding:6px 10px;color:#999;background:var(--side);font:10px/1.5 Segoe UI,sans-serif;border-bottom:1px solid var(--border)}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="titlebar">
+    <div class="brand"><svg class="vslogo" viewBox="0 0 24 24" aria-label="Visual Studio Code"><path fill="#29b6f6" d="M17.6 1.5 7.4 10.8 2.6 7.1 0 8.5v7l2.6 1.4 4.8-3.7 10.2 9.3L24 20V4zM17.6 6.2v11.6L10.2 12zM2.8 10.8 5 12l-2.2 1.2z"/></svg><span>Visual Studio Code</span></div>
+    <div class="menu" id="menubar">
+      <button data-menu="File">File</button><button data-menu="Edit">Edit</button><button data-menu="Selection">Selection</button><button data-menu="View">View</button><button data-menu="Go">Go</button><button data-menu="Run">Run</button><button data-menu="Terminal">Terminal</button><button data-menu="Help">Help</button>
+    </div>
+    <div class="command-wrap"><div class="command-center" id="commandCenterShell"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8"/><path d="m10.4 10.4 4 4"/></svg><input id="commandCenter" placeholder="Search files and commands" autocomplete="off" spellcheck="false"><kbd>Ctrl+Shift+P</kbd></div><div class="command-palette" id="commandPalette" hidden></div></div>
+    <div class="title-actions"><button title="Toggle side bar" id="topSidebar" aria-label="Toggle side bar"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1"/><path d="M5 2v12"/></svg></button><button title="Split editor" id="splitEditor" aria-label="Split editor"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1"/><path d="M8 2v12"/></svg></button></div>
+    <div id="menuPopover" class="menu-pop" style="display:none"></div>
+  </div>
+  <div class="workbench">
+    <div class="activity" id="activity">
+      <button class="active" data-view="explorer" title="Explorer (Ctrl+Shift+E)"><svg viewBox="0 0 24 24"><path d="M3 5.5h7l2 2h9v11H3z"/><path d="M3 8h18"/></svg></button>
+      <button data-view="search" title="Search (Ctrl+Shift+F)"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button data-view="git" title="Source Control (Ctrl+Shift+G)"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v9a3 3 0 0 0 3 3h7M18 7v8"/></svg><span class="dot" id="gitDot" style="display:none"></span></button>
+      <button data-view="debug" title="Run and Debug (Ctrl+Shift+D)"><svg viewBox="0 0 24 24"><path d="M8 8h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z"/><path d="M9 8 7 5m8 3 2-3M3 11h3m12 0h3M3 16h3m12 0h3M12 8V4m-3 8h.01M15 12h.01M9 16h6"/></svg></button>
+      <button data-view="extensions" title="Extensions (Ctrl+Shift+X)"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3h5v3h3V8h3V3h-3v5H8zM16 3h3a2 2 0 0 1 2 2v3h-5V5h-3v6h-2V8H8v5H3v3a2 2 0 0 0 2 2h3v-5h3v5h5v-5h5v-3h-5z"/></svg></button>
+      <button data-view="agent" title="Local Agent (No API)"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 12h2m16 0h2"/></svg><span class="dot" id="agentDot"></span></button>
+      <div class="bottom"><button data-view="accounts" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button><button data-view="settings" title="Manage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.5 2.6-1.6-.6a7 7 0 0 1-1.7 1l-.3 1.7h-3l-.3-1.7a7 7 0 0 1-1.7-1l-1.6.6-1.5-2.6 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.5-2.6 1.6.6a7 7 0 0 1 1.7-1l.3-1.7h3l.3 1.7a7 7 0 0 1 1.7 1l1.6-.6 1.5 2.6-1.3 1a7 7 0 0 1 0 2Z" transform="translate(-1 -1)"/></svg></button></div>
+    </div>
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head"><span id="sideTitle">EXPLORER</span><div class="side-head-actions" id="sideHeadActions"></div></div>
+      <div class="side-content" id="sideContent"></div>
+      <div class="side-footer"><div class="footer-section" id="outlineToggle"><span>⌄</span> OUTLINE <span>›</span></div><div class="footer-section" id="timelineToggle"><span>›</span> TIMELINE <span>›</span></div></div>
+    </aside>
+    <main class="main">
+      <div class="tabsbar"><div class="tabs" id="tabs"></div></div>
+      <div class="editor-toolbar"><span class="crumb" id="breadcrumbs">Welcome</span><span class="toolbar-spacer"></span><button id="runBtn" title="Run / Preview (F5)">▷ Run</button><button id="editorSplitBtn" title="Split Editor">▥</button></div>
+      <div class="editor-wrap" id="editorWrap">
+        <div id="editor"></div><div id="editorSecondary"></div><div class="completion-popup" id="completionPopup" role="listbox"></div><textarea id="fallbackEditor" class="fallback-editor" spellcheck="false"></textarea>
+        <div class="welcome" id="welcome"><div class="welcome-inner" id="welcomeContent"></div></div>
+      </div>
+      <section class="panel hidden" id="panel"><div class="resize-handle" id="panelResize"></div><div class="panel-head"><button class="panel-tab active" data-panel="terminal">TERMINAL</button><button class="panel-tab" data-panel="problems">PROBLEMS <span id="problemCount"></span></button><button class="panel-tab" data-panel="output">OUTPUT</button><button class="panel-tab" data-panel="debugconsole">DEBUG CONSOLE</button><button class="panel-tab" data-panel="preview">PREVIEW</button><button class="panel-tab" data-panel="python">PYTHON</button><div class="panel-actions"><button class="icon-btn" id="newTerminal" title="New Terminal">＋</button><button class="icon-btn" id="panelMax" title="Maximize Panel">□</button><button class="icon-btn" id="closePanel" title="Close Panel">×</button></div></div><div class="panel-body" id="panelBody"></div><div class="python-panel-body" id="pythonPanelBody"></div></section>
+    </main>
+  </div>
+  <div class="statusbar"><div class="status-item" id="statusRemote">◇</div><div class="status-item" id="statusProblems">ⓧ 0 <span>⚠ 0</span></div><div class="status-item push" id="statusLn">Ln 1, Col 1</div><div class="status-item" id="statusSpaces">Spaces: 2</div><div class="status-item" id="statusEncoding">UTF-8</div><div class="status-item" id="statusStorage" title="Browser workspace storage">IndexedDB</div><div class="status-item" id="statusEol">CRLF</div><div class="status-item" id="statusLang">HTML</div><div class="status-item">◉</div><div class="status-item" id="statusBell">♧</div></div>
+</div>
+<div class="overlay" id="overlay"><div class="dialog"><input class="dialog-input" id="dialogInput" autocomplete="off" spellcheck="false"><div class="dialog-hint" id="dialogHint">Type to search</div><div class="dialog-results" id="dialogResults"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="context-menu" id="contextMenu" style="display:none"></div>
+<input type="file" id="fileInput" multiple hidden>
+<input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const STORAGE_KEY='vscode-web-workspace-v4';
+const LEGACY_STORAGE_KEY='web-code-studio-workspace-v1';
+const DB_NAME='VisualStudioCodeWebWorkspaceV4';
+const DB_STORE='workspace';
+let dbPromise=null, storageBackend='IndexedDB', storageWarned=false, storageEstimateStarted=false;
+let fsFileHandles=new Map(), workspaceDirectoryHandle=null, autoSaveTimer=null, uiLanguage='ja', diskWarningShown=false, completionCandidates=[], completionIndex=0, paletteItems=[], paletteIndex=0;
+const initialFiles={};
+let files={}, activePath='', tabs=[], dirty=new Set(), models=new Map(), editor=null, monacoReady=false, fallbackMode=true;
+const languageOverrides=new Map();
+let currentView='explorer', currentPanel='terminal', panelHeight=220, sidebarVisible=true, panelVisible=false, theme='dark', fontSize=13, tabSize=2, wordWrap='off', minimap=true, autoSave=true, dialogMode='', dialogItems=[], dialogIndex=0, menuOpen='', terminalHistory=[], terminalHistoryIndex=-1, gitInitialized=false, staged=new Set(), previewOpen=false, editorSecondary=null, splitEnabled=false, currentPreviewDoc='', installedExtensions=new Set(), agentEnabled=true;
+let pythonWorker=null,pythonWorkerUrl='',pythonWorkerReady=false,pythonRunning=false,pythonOutputLines=[],pythonPanelInitialized=false,pythonGameFrame=null,pythonGameReady=false,pythonPendingGameCode=null,pythonCurrentFile='',pythonRuntimeMode='worker';
+let pythonBridgeToken='',pythonBridgeConnected=false,pythonBridgeInfo=null,pythonNativeTaskId='',pythonNativePollTimer=null;
+let PYTHON_BRIDGE_URL='http://127.0.0.1:8765';
+let toastTimer=null;
+const icons={html:'🌐',css:'🎨',js:'🟨',json:'{ }',md:'M↓',txt:'≡',svg:'◇',py:'🐍',ts:'TS',tsx:'⚛',jsx:'⚛',xml:'◇',yml:'⚙',yaml:'⚙',sh:'$_',unknown:'▤'};
+function ext(p){return (p.split('.').pop()||'').toLowerCase()}
+function language(p){if(languageOverrides.has(p))return languageOverrides.get(p);const e=ext(p);return ({html:'html',htm:'html',css:'css',js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',json:'json',md:'markdown',markdown:'markdown',py:'python',xml:'xml',svg:'xml',yml:'yaml',yaml:'yaml',sh:'shell',sql:'sql',txt:'plaintext',java:'java',c:'c',cpp:'cpp',h:'c',go:'go',rs:'rust',php:'php'})[e]||'plaintext'}
+function fileIcon(p){return icons[ext(p)]||icons.unknown}
+function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function workspaceSnapshot(){return {files,tabs,activePath,theme,fontSize,tabSize,wordWrap,minimap,autoSave,gitInitialized,staged:[...staged],installedExtensions:[...installedExtensions],agentEnabled,uiLanguage,languageOverrides:Object.fromEntries(languageOverrides),version:4}}
+function openWorkspaceDB(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id'});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('IndexedDB open failed'));
+  request.onblocked=()=>reject(new Error('IndexedDB blocked'));
+ });
+ return dbPromise;
+}
+async function persist(){
+ const data=workspaceSnapshot();
+ try{
+  const db=await openWorkspaceDB();
+  await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put({id:'current',data,fileHandles:[...fsFileHandles.entries()],directoryHandle:workspaceDirectoryHandle||null,savedAt:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB write aborted'));});
+  storageBackend='IndexedDB';updateStorageStatus();
+ }catch(err){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));storageBackend='localStorage';updateStorageStatus();}
+  catch(fallbackError){
+   storageBackend='Unavailable';updateStorageStatus();
+   if(!storageWarned){storageWarned=true;notify('ブラウザーの保存領域に書き込めません。ワークスペースを書き出してバックアップしてください。');}
+  }
+ }
+}
+function applyWorkspaceState(d){
+ if(!d||!d.files||typeof d.files!=='object')return;
+ files=d.files;tabs=Array.isArray(d.tabs)?d.tabs.filter(p=>files[p]!==undefined):[];
+ activePath=files[d.activePath]!==undefined?d.activePath:(tabs[0]||'');
+ theme=d.theme||'dark';uiLanguage=d.uiLanguage==='en'?'en':'ja';fontSize=Number(d.fontSize)||13;tabSize=Number(d.tabSize)||2;wordWrap=d.wordWrap||'off';
+ minimap=d.minimap!==false;autoSave=d.autoSave!==false;gitInitialized=!!d.gitInitialized;staged=new Set(d.staged||[]);
+ installedExtensions=new Set(Array.isArray(d.installedExtensions)?d.installedExtensions:[]);
+ agentEnabled=d.agentEnabled!==false;languageOverrides.clear();Object.entries(d.languageOverrides||{}).forEach(([p,v])=>languageOverrides.set(p,v));
+}
+async function loadState(){
+ let loaded=false;
+ try{const db=await openWorkspaceDB();const rec=await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly');const req=tx.objectStore(DB_STORE).get('current');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});if(rec&&rec.data){applyWorkspaceState(rec.data);if(Array.isArray(rec.fileHandles))fsFileHandles=new Map(rec.fileHandles);workspaceDirectoryHandle=rec.directoryHandle||null;loaded=true;storageBackend='IndexedDB';}}
+ catch(e){storageBackend='localStorage';}
+ if(!loaded){
+  try{let raw=localStorage.getItem(STORAGE_KEY);if(!raw)raw=localStorage.getItem(LEGACY_STORAGE_KEY);if(raw){applyWorkspaceState(JSON.parse(raw));loaded=true;storageBackend='localStorage';}}
+  catch(e){}
+ }
+ if(!loaded){files={};tabs=[];activePath='';}
+ if(tabs.length===0&&activePath)tabs=[activePath];
+ if(loaded&&storageBackend==='localStorage')persist();
+ updateStorageStatus();
+}
+function updateStorageStatus(){
+ const el=$('#statusStorage');if(!el)return;
+ el.textContent=workspaceDirectoryHandle?'Disk Sync':(fsFileHandles.size?'File Sync':storageBackend);
+ el.title=workspaceDirectoryHandle?'Connected local folder · Save and Auto Save write to disk.':fsFileHandles.size?'Opened local files · Ctrl+S writes to the original file.':storageBackend==='IndexedDB'?'Workspace backup saved in browser storage; open a file or folder to sync to disk.':'Workspace backup uses browser fallback storage.';
+ if(!storageEstimateStarted&&navigator.storage&&navigator.storage.estimate){storageEstimateStarted=true;navigator.storage.estimate().then(info=>{if(info.quota){const mb=n=>n>=1024**3?(n/1024**3).toFixed(2)+' GB':(n/1024**2).toFixed(1)+' MB';el.title+=` · Approx. usage ${mb(info.usage||0)} / ${mb(info.quota)}`;}}).catch(()=>{});}
+}
+$('#statusStorage').addEventListener('click',()=>{if(window.showDirectoryPicker)openNativeFolder();else{exportWorkspace();notify('保存データのバックアップを書き出しました')}});
+const htmlVoidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+function getUnclosedHtmlTags(source){
+ const text=String(source||'').replace(/<!--[\s\S]*?-->/g,'');const stack=[];const re=/<\/?([a-zA-Z][\w:-]*)\b[^>]*>/g;let m;
+ while((m=re.exec(text))){const raw=m[0],name=m[1].toLowerCase();if(raw.startsWith('</')){for(let i=stack.length-1;i>=0;i--){if(stack[i]===name){stack.splice(i,1);break;}}}else if(!htmlVoidTags.has(name)&&!raw.endsWith('/>'))stack.push(name);}
+ return stack;
+}
+function getLastUnclosedHtmlTag(source){const stack=getUnclosedHtmlTags(source);return stack.length?stack[stack.length-1]:'';}
+function htmlStarterSnippet(){return '<!DOCTYPE html>\n<html lang="ja">\n<head>\n\t<meta charset="UTF-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t<title>ページタイトル</title>\n</head>\n</html>';}
+function registerLocalCompletionProviders(){
+ if(!window.monaco||window.__vscodeLocalProvidersRegistered)return;
+ window.__vscodeLocalProvidersRegistered=true;
+ monaco.languages.registerCompletionItemProvider('html',{
+  triggerCharacters:['/','<','!'],
+  provideCompletionItems(model,position){
+   const linePrefix=model.getLineContent(position.lineNumber).slice(0,position.column-1);
+   if(/(?:^|\s)(?:!|html:5)$/.test(linePrefix)){
+    const abbr=linePrefix.endsWith('html:5')?'html:5':'!';
+    return {suggestions:[{label:{label:'HTML5 document',description:'bodyなし'},kind:monaco.languages.CompletionItemKind.Snippet,insertText:htmlStarterSnippet(),insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,range:new monaco.Range(position.lineNumber,position.column-abbr.length,position.lineNumber,position.column),detail:'HTML5 template · Offline',documentation:'API不要の組み込みHTMLテンプレート',filterText:abbr,sortText:'000',preselect:true}]};
+   }
+   const match=linePrefix.match(/<\/([a-zA-Z][\w:-]*)?$/);if(!match)return {suggestions:[]};
+   const typed=match[1]||'';const before=model.getValue().slice(0,model.getOffsetAt(position));
+   const scanSource=before.slice(0,before.lastIndexOf('</'));
+   const tags=getUnclosedHtmlTags(scanSource);
+   const unique=[...new Set(tags.slice().reverse())].filter(tag=>tag.startsWith(typed));
+   const startColumn=position.column-typed.length;
+   return {suggestions:unique.map((tag,index)=>({label:{label:`</${tag}>`,description:'HTML tag'},kind:monaco.languages.CompletionItemKind.Keyword,insertText:`${tag.slice(typed.length)}>` ,range:new monaco.Range(position.lineNumber,startColumn,position.lineNumber,position.column),filterText:`</${tag}>`,detail:'Close HTML element',documentation:`閉じタグ </${tag}> を入力します。`,sortText:String(index).padStart(3,'0'),preselect:index===0}))};
+  }
+ });
+ monaco.languages.registerCompletionItemProvider(['html','css','javascript','typescript','json'],{
+  triggerCharacters:['.'],
+  provideCompletionItems(model,position){
+   const current=(model.getWordUntilPosition(position)||{}).word||'';
+   const lang=model.getLanguageId();
+   const snippetMap=lang==='javascript'?{clg:'console.log($1);',fn:'function $1() {\n\t$0\n}'}:lang==='css'?{flexc:'display: flex;\njustify-content: center;\nalign-items: center;'}:{};
+   const suggestions=[];
+   if(current&&snippetMap[current])suggestions.push({label:{label:current,description:'snippet'},kind:monaco.languages.CompletionItemKind.Snippet,insertText:snippetMap[current],insertTextRules:monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,range:new monaco.Range(position.lineNumber,position.column-current.length,position.lineNumber,position.column),detail:'Built-in offline snippet',sortText:'000'});
+   if(current.length>=2){const seen=new Set();for(const path of Object.keys(files)){const text=path===activePath?model.getValue():files[path];for(const m of String(text).matchAll(/[A-Za-z_$][\w$]{2,}/g)){const word=m[0];if(word.toLowerCase().startsWith(current.toLowerCase())&&word!==current&&!seen.has(word)){seen.add(word);suggestions.push({label:word,kind:monaco.languages.CompletionItemKind.Text,insertText:word,range:new monaco.Range(position.lineNumber,position.column-current.length,position.lineNumber,position.column),sortText:'z'+word,detail:'Workspace symbol'});if(suggestions.length>=60)break;}}if(suggestions.length>=60)break;}}
+   return {suggestions};
+  }
+ });
+}
+
+function setupMonaco(){const cdn='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';const init=()=>{if(!window.require)return;window.MonacoEnvironment={getWorkerUrl:function(){const code=`self.MonacoEnvironment={baseUrl:'${cdn.replace('/vs','/')}'};importScripts('${cdn}/base/worker/workerMain.js');`;return 'data:text/javascript;charset=utf-8,'+encodeURIComponent(code)}};require.config({paths:{vs:cdn}});require(['vs/editor/editor.main'],()=>{try{registerWorkbenchThemes();monaco.editor.defineTheme('vscode-dark-custom',{base:'vs-dark',inherit:true,rules:[],colors:{'editor.background':'#1e1e1e','editorLineNumber.foreground':'#858585','editorLineNumber.activeForeground':'#c6c6c6','editorCursor.foreground':'#aeafad','editor.selectionBackground':'#264f78','editor.inactiveSelectionBackground':'#3a3d41','editorIndentGuide.background1':'#404040','editorIndentGuide.activeBackground1':'#707070'}});monaco.editor.defineTheme('vscode-light-custom',{base:'vs',inherit:true,rules:[],colors:{'editor.background':'#ffffff'}});editor=monaco.editor.create($('#editor'),{value:'',language:'html',theme:'vscode-'+theme,automaticLayout:true,fontSize,tabSize,insertSpaces:true,minimap:{enabled:minimap},wordWrap,scrollBeyondLastLine:false,roundedSelection:false,renderLineHighlight:'line',smoothScrolling:true,mouseWheelZoom:true,contextmenu:true,quickSuggestions:false,suggestOnTriggerCharacters:false,acceptSuggestionOnEnter:'off',tabCompletion:'off',wordBasedSuggestions:'off',suggest:{showWords:false,showSnippets:false,showKeywords:false,showFunctions:false,showConstructors:false,showFields:false,showVariables:false,showClasses:false,showStructs:false,showInterfaces:false,showModules:false,showProperties:false,showEvents:false,showOperators:false,showUnits:false,showValues:false,showConstants:false,showEnums:false,showEnumMembers:false,showMethods:false,showColors:false,showFiles:false,showReferences:false,showFolders:false,showTypeParameters:false,showWords:false},autoClosingBrackets:'always',autoClosingQuotes:'always',autoIndent:'full',parameterHints:{enabled:true},formatOnPaste:true,formatOnType:false,bracketPairColorization:{enabled:true},guides:{bracketPairs:true},glyphMargin:true,folding:true,lineNumbers:'on',padding:{top:8,bottom:8},fontFamily:'Consolas, "Courier New", monospace'});monacoReady=true;fallbackMode=false;editor.onKeyDown(ev=>handleCompletionKey(ev.browserEvent));monaco.editor.onDidChangeMarkers(()=>{updateStatus();if(currentPanel==='problems'&&panelVisible)renderProblems();});$('#editor').style.display='block';$('#fallbackEditor').style.display='none';$('#welcome').style.display='none';editor.onDidChangeModelContent(()=>{if(!activePath)return;dirty.add(activePath);renderTabs();updateStatus();refreshCompletionPopup();if(autoSave){persist();scheduleDiskAutosave()}});editor.onDidChangeCursorPosition(()=>{updateStatus();refreshCompletionPopup()});editor.onDidChangeModel(()=>{updateStatus()});if(activePath)openPath(activePath,true);else showWelcome();notify('Monaco Editor を読み込みました');}catch(e){fallbackToTextarea()}});};
+ const script=document.createElement('script');script.src=cdn+'/loader.js';script.onload=init;script.onerror=()=>fallbackToTextarea();document.head.appendChild(script);setTimeout(()=>{if(!monacoReady&&!window.require)fallbackToTextarea()},7000)}
+function fallbackToTextarea(){if(monacoReady)return;fallbackMode=true;$('#editor').style.display='none';$('#fallbackEditor').style.display=activePath?'block':'none';if(activePath&&files[activePath]!==undefined)$('#fallbackEditor').value=files[activePath];$('#welcome').style.display=activePath?'none':'flex';if(!activePath)renderWelcome();notify('簡易エディターで起動しました（編集・保存できます）')}
+function showWelcome(){activePath='';tabs=[];hideCompletionPopup();$('#welcome').style.display='flex';renderWelcome();$('#editor').style.display='none';$('#fallbackEditor').style.display='none';if(editor)editor.setModel(null);if(editorSecondary)editorSecondary.setModel(null);$('#editorWrap').classList.remove('split');splitEnabled=false;$('#editorSecondary').style.display='none';$('#breadcrumbs').textContent='Welcome';renderTabs();updateStatus()}
+function modelFor(path){if(models.has(path))return models.get(path);const m=monaco.editor.createModel(files[path]??'',language(path),monaco.Uri.parse('file:///'+path.replace(/\\/g,'/')));models.set(path,m);m.onDidChangeContent(()=>{if(files[path]!==m.getValue()){files[path]=m.getValue();dirty.add(path);renderTabs();if(autoSave){persist();if(path===activePath)scheduleDiskAutosave()}}});return m}
+function openPath(path,fromInit=false){if(files[path]===undefined)return;activePath=path;updateRunActionButton();if(!tabs.includes(path))tabs.push(path);$('#welcome').style.display='none';if(monacoReady&&editor){const model=modelFor(path);editor.setModel(model);if(editorSecondary)editorSecondary.setModel(model);$('#editor').style.display='block';refreshCompletionPopup();$('#fallbackEditor').style.display='none';}else{$('#editor').style.display='none';$('#fallbackEditor').style.display='block';$('#fallbackEditor').value=files[path]||'';$('#fallbackEditor').focus()}renderTabs();renderTree();$('#breadcrumbs').textContent=path.split('/').join('  ›  ');updateStatus();persist();}
+function getValue(path=activePath){if(!path)return'';if(editor&&monacoReady&&path===activePath&&editor.getModel())return editor.getValue();if(path===activePath&&!monacoReady)return $('#fallbackEditor').value;return files[path]||''}
+function setValue(path,value){files[path]=value;if(models.has(path))models.get(path).setValue(value);if(path===activePath){if(monacoReady&&editor)editor.setValue(value);else $('#fallbackEditor').value=value}dirty.add(path);renderTabs();persist()}
+$('#fallbackEditor').addEventListener('input',()=>{if(!activePath)return;files[activePath]=$('#fallbackEditor').value;dirty.add(activePath);renderTabs();updateStatus();refreshCompletionPopup();persist();if(autoSave)scheduleDiskAutosave()});
+$('#fallbackEditor').addEventListener('keydown',e=>{const ta=e.currentTarget;if(completionCandidates.length&&(e.key==='Tab'||e.key==='Enter')){e.preventDefault();acceptCompletion(completionIndex);return;}if(completionCandidates.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();completionIndex=(completionIndex+(e.key==='ArrowDown'?1:-1)+completionCandidates.length)%completionCandidates.length;renderCompletionPopup();return;}if(e.key==='Escape'&&completionCandidates.length){hideCompletionPopup();return;}if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd,before=ta.value.slice(0,a);const abbr=activePath&&/\.html?$/i.test(activePath)?before.match(/(?:^|\s)(!|html:5)$/):null;if(abbr){const token=abbr[1];ta.setRangeText(htmlStarterSnippet(),a-token.length,b,'end');}else{ta.setRangeText(' '.repeat(tabSize),a,b,'end');}ta.dispatchEvent(new Event('input',{bubbles:true}));return;}});$('#fallbackEditor').addEventListener('keyup',()=>refreshCompletionPopup());
+async function ensureHandlePermission(handle){if(!handle)return false;if(!handle.queryPermission)return true;let state=await handle.queryPermission({mode:'readwrite'});if(state!=='granted'&&handle.requestPermission)state=await handle.requestPermission({mode:'readwrite'});return state==='granted'}
+async function writeHandle(handle,value){if(!await ensureHandlePermission(handle))throw new Error('ファイルへの書き込み許可がありません');const writable=await handle.createWritable();await writable.write(value);await writable.close()}
+async function getDirectoryFileHandle(root,path,create=true){const parts=path.split('/').filter(Boolean);let dir=root;for(const part of parts.slice(0,-1))dir=await dir.getDirectoryHandle(part,{create});return dir.getFileHandle(parts[parts.length-1],{create})}
+async function writeWorkspacePath(path,value){const fileHandle=fsFileHandles.get(path);if(fileHandle){await writeHandle(fileHandle,value);return true;}if(workspaceDirectoryHandle){const h=await getDirectoryFileHandle(workspaceDirectoryHandle,path,true);await writeHandle(h,value);fsFileHandles.set(path,h);return true;}return false;}
+async function saveFile(path=activePath,saveAs=false){if(!path){const name=prompt(uiLanguage==='en'?'New file name':'新しいファイル名','untitled.html');if(!name)return;path=name.trim();if(!path)return;files[path]='';activePath=path;if(!tabs.includes(path))tabs.push(path);$('#welcome').style.display='none';if(monacoReady&&editor){const model=modelFor(path);editor.setModel(model);$('#editor').style.display='block';}else{$('#fallbackEditor').value='';$('#fallbackEditor').style.display='block';}renderTabs();renderTree();}const value=getValue(path);files[path]=value;try{let wrote=false;if(!saveAs)wrote=await writeWorkspacePath(path,value);if(!wrote&&window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop()||'untitled.txt',types:[{description:'Text and source files',accept:{'text/plain':['.txt','.html','.htm','.css','.js','.json','.md','.py','.ts','.xml','.yml','.yaml']}}]});await writeHandle(handle,value);fsFileHandles.set(path,handle);wrote=true;await persist();}else if(!wrote&&!window.showSaveFilePicker){downloadFile(path);wrote=true;}
+ if(wrote){dirty.delete(path);renderTabs();await persist();notify(`${path} — PC上のファイルに保存しました`);}else{await persist();notify(`${path} — ブラウザー内に保存しました`);}}
+ catch(error){if(error?.name==='AbortError')return;console.error(error);if(['SecurityError','NotSupportedError'].includes(error?.name)){downloadFile(path);dirty.delete(path);renderTabs();await persist();return;}await persist();notify('PCへの保存に失敗しました。ファイルのアクセス許可を確認してください。');}}
+async function saveAll(){let saved=0;for(const p of tabs){if(!dirty.has(p))continue;const value=p===activePath?getValue(p):files[p];try{const ok=await writeWorkspacePath(p,value);if(ok){dirty.delete(p);saved++;}else{downloadFile(p);dirty.delete(p);saved++;}}catch(e){console.error(e);}}await persist();renderTabs();notify(`${saved} 個のファイルを保存しました（未接続ファイルはダウンロード）`)}
+function closeTab(path){if(dirty.has(path)){const ok=confirm(`${path} に未保存の変更があります。タブを閉じますか？`);if(!ok)return}tabs=tabs.filter(p=>p!==path);dirty.delete(path);if(activePath===path){const next=tabs[tabs.length-1];if(next)openPath(next);else showWelcome()}renderTabs();persist()}
+function renderTabs(){const el=$('#tabs');el.innerHTML='';tabs.forEach(path=>{const t=document.createElement('div');t.className='tab'+(path===activePath?' active':'');t.title=path;t.innerHTML=`<span>${fileIcon(path)}</span><span class="tab-name"></span><span class="dirty" style="display:${dirty.has(path)?'block':'none'}"></span><button class="close" title="Close">×</button>`;t.querySelector('.tab-name').textContent=path.split('/').pop();t.addEventListener('click',e=>{if(e.target.closest('.close')){e.stopPropagation();closeTab(path)}else openPath(path)});t.addEventListener('auxclick',e=>{if(e.button===1)closeTab(path)});el.appendChild(t)})}
+function foldersAndFiles(){const root={name:'web-project',path:'',children:{}};Object.keys(files).sort((a,b)=>a.localeCompare(b)).forEach(path=>{const parts=path.split('/');let node=root;parts.forEach((part,i)=>{if(!node.children[part])node.children[part]={name:part,path:parts.slice(0,i+1).join('/'),children:{},isFile:i===parts.length-1};node=node.children[part]})});return root}
+let collapsed=new Set();function renderTree(){if(currentView!=='explorer')return;const el=$('#sideContent');el.innerHTML='';const root=foldersAndFiles();const rootrow=document.createElement('div');rootrow.className='section-label';rootrow.innerHTML='<span class="chev">⌄</span><span>WEB-PROJECT</span>';el.appendChild(rootrow);function walk(node,depth){Object.values(node.children).forEach(child=>{const row=document.createElement('div');row.className='tree-row'+(child.path===activePath?' selected':'');row.style.paddingLeft=(9+depth*14)+'px';const hasKids=!child.isFile&&Object.keys(child.children).length>0;row.innerHTML=`<span class="twisty">${child.isFile?'':(collapsed.has(child.path)?'›':'⌄')}</span><span class="fileico">${child.isFile?fileIcon(child.name):(collapsed.has(child.path)?'▸':'▾')}</span><span class="filename"></span><span class="inline-actions"><button title="New File">＋</button></span>`;row.querySelector('.filename').textContent=child.name;row.addEventListener('click',()=>{if(child.isFile)openPath(child.path);else{collapsed.has(child.path)?collapsed.delete(child.path):collapsed.add(child.path);renderTree()}});row.addEventListener('contextmenu',e=>{e.preventDefault();showFileContext(e.clientX,e.clientY,child.path,child.isFile)});row.querySelector('.inline-actions button').addEventListener('click',e=>{e.stopPropagation();createFile(child.isFile?child.path.substring(0,child.path.lastIndexOf('/')):child.path)});el.appendChild(row);if(hasKids&&!collapsed.has(child.path))walk(child,depth+1)})}walk(root,0)}
+function renderExplorer(){ $('#sideTitle').textContent='EXPLORER';$('#sideHeadActions').innerHTML='';[['＋','New File','newfile'],['▣','New Folder','newfolder'],['⟳','Refresh','refresh'],['⌄','Collapse All','collapse']].forEach(([ic,title,act])=>{const b=document.createElement('button');b.className='icon-btn';b.textContent=ic;b.title=title;b.onclick=()=>{if(act==='newfile')createFile('');if(act==='newfolder')createFolder('');if(act==='refresh'){renderTree();notify('エクスプローラーを更新しました')}if(act==='collapse'){collapsed=new Set(Object.keys(files).flatMap(p=>{const a=p.split('/');return a.slice(0,-1).map((_,i)=>a.slice(0,i+1).join('/'))}));renderTree()}};$('#sideHeadActions').appendChild(b)});renderTree()}
+function renderSearch(){ $('#sideTitle').textContent='SEARCH';$('#sideHeadActions').innerHTML='';$('#sideContent').innerHTML=`<div class="search-box"><input id="workspaceSearch" placeholder="検索" autocomplete="off"><button class="icon-btn" id="searchGo">⌕</button></div><div class="search-box" style="padding-top:0"><input id="workspaceReplace" placeholder="置換（任意）"></div><div class="search-results" id="searchResults"></div>`;$('#workspaceSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchWorkspace()});$('#searchGo').onclick=searchWorkspace;$('#workspaceReplace').addEventListener('keydown',e=>{if(e.key==='Enter')replaceWorkspace()})}
+function searchWorkspace(){const q=$('#workspaceSearch').value;if(!q){$('#searchResults').innerHTML='';return}const out=[];Object.entries(files).forEach(([p,content])=>{const lines=content.split('\n');lines.forEach((line,i)=>{let at=-1;while((at=line.toLowerCase().indexOf(q.toLowerCase(),at+1))!==-1)out.push({p,line:i+1,text:line.trim()})})});$('#searchResults').innerHTML='';const top=document.createElement('div');top.style.cssText='padding:5px 6px;color:#888;font-size:11px';top.textContent=`${out.length} results in ${new Set(out.map(x=>x.p)).size} files`;$('#searchResults').appendChild(top);out.slice(0,250).forEach(r=>{const d=document.createElement('div');d.className='search-result';d.innerHTML=`<span></span><small></small>`;d.firstChild.textContent=r.text||'(empty line)';d.lastChild.textContent=`${r.p}  ·  line ${r.line}`;d.onclick=()=>{openPath(r.p);if(editor){editor.revealLineInCenter(r.line);editor.setPosition({lineNumber:r.line,column:1});editor.focus()}};$('#searchResults').appendChild(d)})}
+function replaceWorkspace(){const q=$('#workspaceSearch').value,r=$('#workspaceReplace').value;if(!q){notify('検索文字列を入力してください');return}let n=0;Object.keys(files).forEach(p=>{const old=files[p],v=old.split(q).join(r);if(v!==old){setValue(p,v);n+=old.split(q).length-1}});searchWorkspace();notify(`${n} 箇所を置換しました`)}
+function renderGit(){ $('#sideTitle').textContent='SOURCE CONTROL';$('#sideHeadActions').innerHTML='';const changed=[...dirty];$('#sideContent').innerHTML=`<div class="git-view">${gitInitialized?`<h3>変更</h3><p style="color:#888">${changed.length+staged.size} changes</p><input class="field" id="commitMessage" placeholder="Message (⌘Enter to commit)"><button class="primary-btn" id="commitBtn">✓ Commit</button><div style="margin-top:15px;color:#aaa;font-size:11px">CHANGES</div><div id="gitChanges"></div>`:`<h3>ソース管理</h3><p style="color:#888;line-height:1.6">フォルダーをローカルのGitリポジトリとして初期化できます。これはブラウザー内のデモ状態です。</p><button class="primary-btn" id="gitInit">Initialize Repository</button>`}</div>`;if(gitInitialized){const el=$('#gitChanges');[...new Set([...changed,...Object.keys(files).filter(p=>staged.has(p))])].forEach(p=>{const row=document.createElement('div');row.style.cssText='padding:6px 0;display:flex;gap:8px;align-items:center;font-size:12px';row.innerHTML=`<span style="color:#d7ba7d">M</span><span style="flex:1"></span><button class="icon-btn" title="Stage">＋</button>`;row.children[1].textContent=p;row.querySelector('button').onclick=()=>{staged.add(p);saveFile(p);renderGit()};el.appendChild(row)})}else $('#gitInit').onclick=()=>{gitInitialized=true;persist();renderGit();notify('Git リポジトリを初期化しました（デモ）')};if(gitInitialized)$('#commitBtn').onclick=()=>{const msg=$('#commitMessage').value.trim();if(!msg){notify('コミットメッセージを入力してください');return}staged.clear();dirty.clear();persist();renderGit();notify('コミットを作成しました（デモ）')};}
+function renderDebug(){ $('#sideTitle').textContent='RUN AND DEBUG';$('#sideHeadActions').innerHTML='';$('#sideContent').innerHTML=`<div class="debug-view"><h3>Run and Debug</h3><p style="color:#888;line-height:1.6">HTMLファイルをブラウザー内でプレビューします。</p><button class="primary-btn" id="debugRun">▷ Start Debugging (F5)</button><p style="color:#888;margin-top:20px">RUN CONFIGURATIONS</p><div style="padding:9px;background:var(--panel);border:1px solid var(--border);border-radius:3px">🌐 Web: Launch Preview</div></div>`;$('#debugRun').onclick=runPreview}
+const extensionCatalog=[
+ ['</>','HTML Tag Completion','HTMLの閉じタグ補完。APIを使わずローカルで動作','html-tags'],
+ ['JS','JavaScript Snippets','よく使うJavaScriptの補完スニペット','js-snippets'],
+ ['CSS','CSS Helpers','CSSプロパティとレイアウト補助','css-helpers'],
+ ['{}','JSON Tools','JSONの整形・構文チェック補助','json-tools'],
+ ['MD','Markdown Preview','Markdownファイルのプレビュー補助','markdown-preview'],
+ ['<>','HTML Snippets','HTMLテンプレートのスニペット','html-snippets'],
+ ['TS','TypeScript Support','TypeScript編集サポート','typescript'],
+ ['PY','Python Support','Pythonファイルの編集サポート','python'],
+ ['🎨','Material Icon Theme','ファイル種別アイコンテーマ','material-icons'],
+ ['{}','Bracket Pair Colorizer','括弧ペアの視認性を高める設定','bracket-color'],
+ ['⌕','TODO Highlight','TODO / FIXME の検出','todo-highlight'],
+ ['▶','Live Preview Tools','HTMLプレビュー操作の補助','live-preview'],
+ ['GIT','Git Decorations','変更ファイル表示の補助','git-decorations'],
+ ['YAML','YAML Support','YAMLファイル編集サポート','yaml'],
+ ['SQL','SQL Support','SQLファイル編集サポート','sql'],
+ ['XML','XML Tools','XMLタグ編集サポート','xml-tools'],
+ ['FORMAT','Formatter Tools','HTML・CSS・JSONの簡易整形','format-tools'],
+ ['⌨','Keymap Essentials','主要ショートカットのガイド','keymap']
+];
+function renderExtensions(){
+ $('#sideTitle').textContent='EXTENSIONS';$('#sideHeadActions').innerHTML='';
+ $('#sideContent').innerHTML=`<div class="search-box"><input id="extSearch" placeholder="Search Extensions" autocomplete="off"></div><div class="storage-info">この一覧はAPI不要のローカル拡張モジュールです。MarketplaceやVSIXのダウンロードではありません。</div><div id="extCount" class="ext-count"></div><div id="extList" class="extensions-view"></div>`;
+ function draw(){const q=$('#extSearch').value.toLowerCase();const list=extensionCatalog.filter(x=>(x[1]+' '+x[2]).toLowerCase().includes(q));$('#extList').innerHTML='';$('#extCount').textContent=`${installedExtensions.size} installed · ${extensionCatalog.length} local modules available`;
+  list.forEach(x=>{const installed=installedExtensions.has(x[3]);const d=document.createElement('div');d.className='ext-card'+(installed?' installed':'');d.innerHTML=`<div class="ext-icon"></div><div style="flex:1;min-width:0"><strong></strong><p></p><small style="color:#777">Local module · Offline</small></div><button class="secondary-btn ext-install ${installed?'installed':''}"></button>`;d.querySelector('.ext-icon').textContent=x[0];d.querySelector('strong').textContent=x[1];d.querySelector('p').textContent=x[2];const button=d.querySelector('button');button.textContent=installed?'Uninstall':'Install';button.onclick=()=>{if(installed)installedExtensions.delete(x[3]);else installedExtensions.add(x[3]);persist();draw();notify(`${x[1]} を${installed?'削除':'追加'}しました`)};$('#extList').appendChild(d)});
+ }
+ $('#extSearch').oninput=draw;draw();
+}
+function renderAccounts(){ $('#sideTitle').textContent='ACCOUNTS';$('#sideHeadActions').innerHTML='';$('#sideContent').innerHTML='<div class="git-view"><h3>Accounts</h3><p style="color:#888;line-height:1.6">Visual Studio Code はこのブラウザー内で動作します。サインインやアカウント登録は必要ありません。</p><button class="secondary-btn" id="accountInfo">Workspace information</button></div>';$('#accountInfo').onclick=()=>notify('ローカルブラウザーワークスペースです')}
+function renderAgent(){
+ $('#sideTitle').textContent='LOCAL AGENT';$('#sideHeadActions').innerHTML='';
+ $('#sideContent').innerHTML=`<div class="agent-view"><div class="agent-top"><strong>Visual Studio Code Agent</strong><label class="agent-state"><input type="checkbox" id="agentToggle"> <span id="agentStateLabel">ON</span></label></div><p class="agent-note">完全ローカルのルールベース補助機能です。外部API・ログイン・クラウド送信は一切使用しません。大規模言語モデルではありません。</p><div class="agent-feed" id="agentFeed"><div class="agent-msg assistant"><div class="who">LOCAL AGENT</div>こんにちは。開いているコードの簡易チェック、HTMLタグの確認・修正、HTMLの基本説明を手伝えます。</div></div><div class="agent-compose"><textarea id="agentPrompt" placeholder="例：このHTMLの問題を確認して / 閉じタグを修正して"></textarea><button id="agentSend">送信　↵</button></div></div>`;
+ const toggle=$('#agentToggle');toggle.checked=agentEnabled;$('#agentStateLabel').textContent=agentEnabled?'ON':'OFF';toggle.onchange=()=>{agentEnabled=toggle.checked;$('#agentStateLabel').textContent=agentEnabled?'ON':'OFF';$('#agentDot').style.display=agentEnabled?'block':'none';$('#agentPrompt').disabled=!agentEnabled;$('#agentSend').disabled=!agentEnabled;persist();agentMessage('assistant',agentEnabled?'ローカルエージェントをONにしました。':'ローカルエージェントをOFFにしました。');};
+ $('#agentPrompt').disabled=!agentEnabled;$('#agentSend').disabled=!agentEnabled;$('#agentSend').onclick=sendAgentPrompt;$('#agentPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAgentPrompt();}});
+}
+function agentMessage(role,text){const feed=$('#agentFeed');if(!feed)return;const item=document.createElement('div');item.className='agent-msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'YOU':'LOCAL AGENT';const body=document.createElement('div');body.textContent=text;item.append(who,body);feed.appendChild(item);feed.scrollTop=feed.scrollHeight;}
+function localCodeReview(code,path){const notes=[];if(path&&/\.html?$/i.test(path)){const unclosed=getUnclosedHtmlTags(code);if(unclosed.length)notes.push('閉じられていないHTMLタグ: '+unclosed.map(x=>'<'+x+'>').join(', '));const ids=[...code.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(m=>m[2]);const dup=[...new Set(ids.filter((x,i)=>ids.indexOf(x)!==i))];if(dup.length)notes.push('重複している id: '+dup.join(', '));if(!/<!doctype\s+html/i.test(code))notes.push('DOCTYPE宣言が見つかりません。HTML5では <!DOCTYPE html> を先頭に置くのが一般的です。');}
+ if(/\.json$/i.test(path||'')){try{JSON.parse(code)}catch(e){notes.push('JSON構文エラー: '+e.message)}}
+ if(/console\.log\(/.test(code))notes.push('console.log が残っています。開発中の確認用なら問題ありません。');if(/TODO|FIXME/.test(code))notes.push('TODO / FIXME コメントがあります。');return notes;
+}
+function sendAgentPrompt(){const input=$('#agentPrompt');if(!input||!agentEnabled)return;const q=input.value.trim();if(!q)return;input.value='';agentMessage('user',q);const answer=runLocalAgent(q);agentMessage('assistant',answer);}
+function runLocalAgent(promptText){
+ const q=promptText.toLowerCase();const path=activePath;let code=getValue();
+ if(/機能|できる|help|使い方/.test(q))return 'このローカルエージェントでできること：\n・開いているHTMLの閉じタグチェック\n・明らかなHTMLタグ不足の補修\n・HTML/JSONの簡易コードレビュー\n・基本的なコード構造の説明\n\n外部APIやクラウドAIには接続しません。ルールベースのため、複雑な設計判断や自由なコード生成はできません。';
+ if(/ひな形|テンプレート|template|html.*作/.test(q)&&path&&/\.html?$/i.test(path)){
+  const skeleton='<!DOCTYPE html>\n<html lang="ja">\n<head>\n\t<meta charset="UTF-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t<title>ページタイトル</title>\n</head>\n</html>';
+  if(!code.trim()){setValue(path,skeleton);return 'HTML5の基本構造を挿入しました。<html> と <head> を含み、<body> は追加していません。';}
+  return '現在のファイルにはコードがあるため上書きしませんでした。新しい空の .html ファイルを開いてから、もう一度「HTMLのひな形」と入力してください。';
+ }
+ if(/閉じタグ|タグ.*修正|html.*修正|fix.*tag|repair/.test(q)&&path&&/\.html?$/i.test(path)){
+  const missing=getUnclosedHtmlTags(code);if(!missing.length)return 'HTMLタグの簡易チェックでは、閉じられていないタグは見つかりませんでした。';
+  if(/修正|fix|repair|直し/.test(q)){const suffix='\n'+missing.slice().reverse().map(tag=>`</${tag}>`).join('\n')+'\n';const lower=code.toLowerCase();const at=lower.lastIndexOf('</html>');const updated=at>=0?code.slice(0,at)+missing.slice().reverse().map(tag=>`</${tag}>\n` ).join('')+code.slice(at):code+suffix;setValue(path,updated);return '不足していた閉じタグを追加しました: '+missing.slice().reverse().map(x=>'</'+x+'>').join(' ');}
+  return '不足している可能性がある閉じタグ: '+missing.slice().reverse().map(x=>'</'+x+'>').join(' ')+ '\n「閉じタグを修正して」と入力すると、ファイル末尾付近に補います。';
+ }
+ if(/json.*整形|format.*json|json.*format/.test(q)&&/\.json$/i.test(path||'')){try{setValue(path,JSON.stringify(JSON.parse(code),null,2));return 'JSONを2スペースのインデントで整形しました。';}catch(e){return 'JSONを解析できませんでした: '+e.message;}}
+ if(/説明|explain|どういう|何をして/.test(q)){
+  const tags=[...code.matchAll(/<([a-z][\w-]*)\b/gi)].map(m=>m[1].toLowerCase());const funcs=(code.match(/function\s+([\w$]+)|(?:const|let|var)\s+([\w$]+)\s*=\s*\([^)]*\)\s*=>/g)||[]).length;
+  return `現在のファイル: ${path||'未選択'}\n文字数: ${code.length}\n行数: ${code.split('\n').length}\nHTMLタグ: ${[...new Set(tags)].join(', ')||'見つかりません'}\n関数らしい定義: ${funcs} 件\n\nこれはコードを走査して得た簡易情報です。意味を完全に理解するAI解析ではありません。`;
+ }
+ if(/確認|チェック|review|error|エラー|問題/.test(q)){const notes=localCodeReview(code,path);return notes.length?'簡易チェック結果:\n・'+notes.join('\n・'):'簡易チェックでは、対応している範囲の問題は見つかりませんでした。すべてのバグがないことを保証するものではありません。';}
+ return '入力内容に対応するローカルルールが見つかりませんでした。\n「このHTMLをチェックして」「閉じタグを修正して」「HTMLのひな形を作って」「このコードを説明して」など、対応している操作を入力してください。';
+}
+function setView(view){currentView=view;$$('#activity button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#sideContent').scrollTop=0;({explorer:renderExplorer,search:renderSearch,git:renderGit,debug:renderDebug,extensions:renderExtensions,agent:renderAgent,accounts:renderAccounts,settings:renderSettings})[view]?.();if(view==='settings'){sidebarVisible=true;$('#sidebar').style.display='flex'}}
+function createFile(parent){const path=prompt('新しいファイル名を入力してください',parent?parent+'/untitled.txt':'untitled.txt');if(!path)return;const clean=path.replace(/^\/+|\/+$/g,'');if(!clean||files[clean]!==undefined){notify('ファイル名が正しくないか、既に存在します');return}files[clean]='';openPath(clean);renderTree();notify('ファイルを作成しました')}
+function createFolder(parent){const path=prompt('新しいフォルダー名を入力してください',parent?parent+'/new-folder':'new-folder');if(!path)return;const clean=path.replace(/^\/+|\/+$/g,'');const marker=clean+'/.gitkeep';if(files[marker]!==undefined){notify('既に存在します');return}files[marker]='';renderTree();persist();notify('フォルダーを作成しました')}
+function showFileContext(x,y,path,isFile){const m=$('#contextMenu');const actions=isFile?[['Open','open'],['Rename','rename'],['Delete','delete'],['Copy Relative Path','copy'],['Download','download']]:[['New File','new'],['New Folder','folder'],['Rename','renameFolder'],['Delete','deleteFolder']];m.innerHTML='';actions.forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{m.style.display='none';if(act==='open')openPath(path);if(act==='rename')renameFile(path);if(act==='delete')deleteFile(path);if(act==='copy'){navigator.clipboard?.writeText(path);notify('パスをコピーしました')}if(act==='download')downloadFile(path);if(act==='new')createFile(path);if(act==='folder')createFolder(path);if(act==='renameFolder')renameFolder(path);if(act==='deleteFolder')deleteFolder(path)};m.appendChild(b)});m.style.display='block';m.style.left=Math.min(x,innerWidth-190)+'px';m.style.top=Math.min(y,innerHeight-180)+'px'}
+function renameFile(path){const next=prompt('新しいファイル名',path);if(!next||next===path)return;if(files[next]!==undefined){notify('同名ファイルがあります');return}files[next]=files[path];delete files[path];if(models.has(path)){const old=models.get(path);models.delete(path);if(monacoReady){const n=monaco.editor.createModel(files[next],language(next),monaco.Uri.parse('file:///'+next));models.set(next,n);old.dispose()}}tabs=tabs.map(p=>p===path?next:p);if(activePath===path)activePath=next;dirty.delete(path);renderTabs();renderTree();if(activePath===next)openPath(next);persist()}
+function deleteFile(path){if(!confirm(`${path} を削除しますか？`))return;delete files[path];models.get(path)?.dispose();models.delete(path);tabs=tabs.filter(p=>p!==path);if(activePath===path){activePath=tabs[tabs.length-1]||'';activePath?openPath(activePath):showWelcome()}renderTree();persist();notify('ファイルを削除しました')}
+function renameFolder(path){const next=prompt('フォルダー名を入力',path);if(!next||next===path)return;Object.keys(files).filter(p=>p.startsWith(path+'/')).forEach(p=>{files[next+p.slice(path.length)]=files[p];delete files[p]});tabs=tabs.map(p=>p.startsWith(path+'/')?next+p.slice(path.length):p);if(activePath.startsWith(path+'/'))activePath=next+activePath.slice(path.length);renderTree();renderTabs();persist()}
+function deleteFolder(path){if(!confirm(`${path} とその中のファイルを削除しますか？`))return;Object.keys(files).filter(p=>p.startsWith(path+'/')).forEach(p=>delete files[p]);tabs=tabs.filter(p=>!p.startsWith(path+'/'));if(activePath.startsWith(path+'/')){activePath=tabs[tabs.length-1]||'';activePath?openPath(activePath):showWelcome()}renderTree();persist()}
+function downloadFile(path){const blob=new Blob([files[path]??''],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=path.split('/').pop();a.click();URL.revokeObjectURL(a.href);notify('ダウンロードを開始しました')}
+function exportWorkspace(){const data=JSON.stringify({name:'web-project',files},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='web-project-workspace.json';a.click();URL.revokeObjectURL(a.href);notify('ワークスペースを書き出しました')}
+function importFiles(list){let count=0;[...list].forEach(f=>{const reader=new FileReader();reader.onload=()=>{let path=f.webkitRelativePath||f.name;path=path.replace(/^.*?\//,'');if(!path)path=f.name;files[path]=String(reader.result);count++;if(!activePath&&count===1)openPath(path);renderTree();persist();if(count===list.length)notify(`${count} 個のファイルを読み込みました`)};reader.readAsText(f)});if(!list.length)return;notify(`${list.length} 個のファイルを読み込み中です`)}
+function scheduleDiskAutosave(){clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(!activePath)return;try{const ok=await writeWorkspacePath(activePath,getValue());if(ok){dirty.delete(activePath);renderTabs();await persist();}}catch(error){console.warn('Disk auto-save skipped:',error);if(!diskWarningShown){diskWarningShown=true;notify('自動保存先へ書き込めません。Ctrl+Sで権限を確認してください。');}}},850)}
+async function openNativeFiles(){if(window.showOpenFilePicker){try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Code and text files',accept:{'text/plain':['.html','.htm','.css','.scss','.less','.js','.mjs','.cjs','.ts','.tsx','.jsx','.json','.jsonc','.md','.txt','.py','.java','.kt','.c','.h','.cpp','.hpp','.go','.rs','.php','.rb','.swift','.dart','.xml','.svg','.yml','.yaml','.toml','.ini','.sh','.sql']}}]});let first='';for(const handle of handles){const file=await handle.getFile();const path=file.name;if(models.has(path)){const old=models.get(path);if(editor?.getModel()===old)editor.setModel(null);if(editorSecondary?.getModel()===old)editorSecondary.setModel(null);old.dispose();models.delete(path);}files[path]=await file.text();fsFileHandles.set(path,handle);if(!first)first=path;}if(first){tabs=[];openPath(first);renderTree();await persist();notify(`${handles.length} 個のファイルを開きました`);}return;}catch(e){if(e?.name==='AbortError')return;console.warn(e);}}$('#fileInput').click()}
+async function openNativeFolder(){if(window.showDirectoryPicker){try{const root=await window.showDirectoryPicker({mode:'readwrite'});workspaceDirectoryHandle=root;fsFileHandles.clear();if(editor)editor.setModel(null);if(editorSecondary)editorSecondary.setModel(null);models.forEach(m=>m.dispose());models.clear();files={};const walk=async(dir,prefix='')=>{for await(const [name,entry] of dir.entries()){if(name==='.git'||name==='node_modules'||name==='dist')continue;const rel=prefix?prefix+'/'+name:name;if(entry.kind==='directory')await walk(entry,rel);else if(entry.kind==='file'){const f=await entry.getFile();if(f.size>8*1024*1024)continue;files[rel]=await f.text();fsFileHandles.set(rel,entry);}}};await walk(root);const first=Object.keys(files).sort().find(p=>/\.(html?|css|js|ts|json|md)$/i.test(p))||Object.keys(files)[0]||'';tabs=[];activePath='';if(first)openPath(first);else showWelcome();renderTree();await persist();notify(`${root.name} を開きました · ディスクと同期`);return;}catch(e){if(e?.name==='AbortError')return;console.warn(e);}}$('#folderInput').click()}
+function renderWelcome(){const en=uiLanguage==='en';const root=$('#welcomeContent');if(!root)return;root.innerHTML='';const left=document.createElement('div'),right=document.createElement('div');left.innerHTML=`<h1>Visual Studio Code</h1><p>${en?'Code editing. Redefined.':'コード編集を、もっと自由に。'}</p><h2>${en?'Start':'スタート'}</h2><div class="start-link" data-action="newFile">${en?'New File...':'新しいファイル...'}</div><div class="start-link" data-action="openFile">${en?'Open File...':'ファイルを開く...'}</div><div class="start-link" data-action="openFolder">${en?'Open Folder...':'フォルダーを開く...'}</div><div class="start-link" data-action="showCommands">${en?'Show All Commands':'すべてのコマンドを表示'}</div><h2 style="margin-top:28px">${en?'Learn':'学ぶ'}</h2><p>${en?'Use the Command Center to find files, commands and settings.':'上部のコマンドセンターからファイル、コマンド、設定を検索できます。'}</p>`;right.innerHTML=`<h2>${en?'Recent':'最近使用した項目'}</h2><div class="recent"><button data-action="openIndex">${en?'Sample Web Project':'サンプルWebプロジェクト'}</button><br><span style="color:var(--muted)">${en?'Local sample workspace':'このブラウザー内のサンプルワークスペース'}</span></div><svg class="welcome-art" viewBox="0 0 320 230" role="img" aria-label="Code editor illustration"><defs><linearGradient id="wbg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#1f9cf0" stop-opacity=".22"/><stop offset="1" stop-color="#007acc" stop-opacity=".04"/></linearGradient></defs><rect x="20" y="20" width="280" height="188" rx="13" fill="url(#wbg)" stroke="#398bc1" stroke-opacity=".42"/><rect x="20" y="20" width="280" height="25" rx="13" fill="#30343b"/><circle cx="37" cy="32" r="3" fill="#f36b62"/><circle cx="49" cy="32" r="3" fill="#e6bd4c"/><circle cx="61" cy="32" r="3" fill="#64c17a"/><path d="M46 69h80M46 91h116M46 113h72M46 135h132M46 157h91" stroke="#66b8ef" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="m206 83-22 25 22 25M235 83l22 25-22 25" fill="none" stroke="#29a9f3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M222 74l-10 67" stroke="#91d5ff" stroke-width="5" stroke-linecap="round"/></svg><p style="text-align:center;color:var(--muted)">${en?'A focused workspace for building on the web':'Web制作のための、集中できる開発環境'}</p>`;root.append(left,right);root.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='newFile')createFile('');if(a==='openFile')openNativeFiles();if(a==='openFolder')openNativeFolder();if(a==='showCommands')openCommandPalette();if(a==='openIndex'){if(editor)editor.setModel(null);if(editorSecondary)editorSecondary.setModel(null);models.forEach(m=>m.dispose());models.clear();dirty.clear();files={...initialFiles};tabs=[];openPath('index.html');renderTree();}}));}
+
+function runPreview(){
+ const p=activePath;
+ if(!p){notify('先にプレビューするHTMLファイルを開いてください');return}
+ if(!/\.html?$/i.test(p)){notify('現在開いているファイルはHTMLではありません。HTMLファイルを開いてから実行してください。');return}
+ const html=getValue(p);
+ const docDir=p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+ let doc=html.replace(/<link([^>]*?)href=["']([^"']+\.css)["']([^>]*)>/gi,(all,a,href,b)=>{const key=resolveSibling(p,href);return key.startsWith(docDir)&&files[key]!==undefined?`<style>\n${files[key]}\n</style>`:all});
+ doc=doc.replace(/<script([^>]*?)src=["']([^"']+\.js)["']([^>]*)><\/script>/gi,(all,a,src,b)=>{const key=resolveSibling(p,src);return key.startsWith(docDir)&&files[key]!==undefined?`<script>${files[key].replace(/<\/script/gi,'<\\/script')}<\/script>`:all});
+ if(!doc.match(/<base\b/i))doc=doc.replace(/<head([^>]*)>/i,'<head$1><base target="_blank">');
+ currentPreviewDoc=doc;showPanel('preview');updatePanelTabs();notify(`${p} のプレビューを表示しました`)
+}
+function runActiveFile(){
+ if(!activePath){notify('実行するファイルを開いてください');return}
+ const lang=language(activePath);
+ if(lang==='python'||/\.py$/i.test(activePath)){runPythonFile();return}
+ if(/\.html?$/i.test(activePath)){runPreview();return}
+ notify('このファイル形式の実行には未対応です。PythonまたはHTMLファイルを開いてください。')
+}
+function updateRunActionButton(){const b=$('#runBtn');if(!b)return;const py=!!activePath&&(language(activePath)==='python'||/\.py$/i.test(activePath));b.textContent=(uiLanguage==='en'?'▷ Run':'▷ 実行')+(py?' Python':'');b.title=py?'Run active Python file (F5)':'Run / Preview active HTML file (F5)'}
+function resolveSibling(base,child){if(child.startsWith('/')||/^[a-z]+:/i.test(child))return child;const dir=base.includes('/')?base.slice(0,base.lastIndexOf('/')+1):'';return dir+child.replace(/^\.\//,'')}
+function showPanel(tab='terminal'){panelVisible=true;currentPanel=tab;if(tab==='python')panelHeight=Math.max(panelHeight,300);$('#panel').classList.remove('hidden');$('#panel').style.height=panelHeight+'px';renderPanel();updatePanelTabs()}
+function hidePanel(){$('#panel').classList.add('hidden');panelVisible=false}
+function updatePanelTabs(){$$('.panel-tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===currentPanel))}
+function renderPanel(){
+ const body=$('#panelBody'),pyBody=$('#pythonPanelBody');
+ if(currentPanel==='python'){body.style.display='none';pyBody.classList.add('active');renderPythonPanel();return}
+ pyBody.classList.remove('active');body.style.display='block';body.innerHTML='';
+ if(currentPanel==='terminal'){renderTerminal()}
+ else if(currentPanel==='preview'){if(currentPreviewDoc){const frame=document.createElement('iframe');frame.className='preview-frame';frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.srcdoc=currentPreviewDoc;body.appendChild(frame)}else body.innerHTML='<div class="terminal-muted">F5 を押すと、現在開いているHTMLファイルのプレビューを表示します。</div>'}
+ else if(currentPanel==='problems'){renderProblems()}
+ else if(currentPanel==='output'){body.innerHTML='<div class="terminal-muted">[Visual Studio Code] Output channel ready.</div>'}
+ else if(currentPanel==='debugconsole'){body.innerHTML='<div class="terminal-muted">Debug Console — F5 で現在開いているファイルを実行します。</div>'}
+}
+
+const PYODIDE_VERSION='0.27.7';
+const PYODIDE_INDEX=`https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+function pushPythonOutput(kind,text){
+ const value=String(text??'');if(!value)return;
+ pythonOutputLines.push({kind,text:value});if(pythonOutputLines.length>1200)pythonOutputLines.splice(0,pythonOutputLines.length-1200);
+ const consoleEl=$('#pythonConsole');if(consoleEl){const row=document.createElement('div');row.className='python-output-line '+kind;row.textContent=value;consoleEl.appendChild(row);consoleEl.scrollTop=consoleEl.scrollHeight;}
+}
+function setPythonStatus(text){const el=$('#pythonRuntimeState');if(el)el.textContent=text;}
+function syncPythonControls(){const run=$('#pythonRunButton'),stop=$('#pythonStopButton');if(run)run.disabled=pythonRunning;if(stop)stop.disabled=!pythonRunning;}
+function renderPythonPanel(){
+ const host=$('#pythonPanelBody');if(!host)return;
+ if(!pythonPanelInitialized){
+  host.innerHTML=`<div class="python-toolbar"><span class="python-runtime-state" id="pythonRuntimeState">Python runtime: not loaded</span><button class="primary" id="pythonRunButton">▶ Run Python</button><button class="stop" id="pythonStopButton" disabled>■ Stop</button><button id="pythonClearButton">Clear</button><button id="pythonPygameSampleButton">Pygame Sample</button></div><div class="python-workarea"><div class="python-console" id="pythonConsole" role="log" aria-live="polite"></div><div class="python-game-host" id="pythonGameHost"></div></div><div class="python-package-row"><input id="pythonPackageInput" type="text" placeholder="Package name (e.g. numpy, requests)" autocomplete="off"><button id="pythonInstallButton">Install Package</button></div><div class="python-footnote">Browser Python · Pyodide ${PYODIDE_VERSION} · time / math / json などの標準ライブラリ対応 · pygame-ceはWeb向け版で実行 · tkinterはブラウザー非対応</div>`;
+  $('#pythonRunButton').onclick=runPythonFile;$('#pythonStopButton').onclick=stopPythonRun;$('#pythonClearButton').onclick=()=>{pythonOutputLines=[];const c=$('#pythonConsole');if(c)c.innerHTML=''};
+  $('#pythonPygameSampleButton').onclick=insertPythonPygameTemplate;
+  const pkg=$('#pythonPackageInput');$('#pythonInstallButton').onclick=installPythonPackage;pkg.addEventListener('keydown',e=>{if(e.key==='Enter')installPythonPackage()});
+  pythonPanelInitialized=true;
+ }
+ const consoleEl=$('#pythonConsole');if(consoleEl&&consoleEl.childElementCount!==pythonOutputLines.length){consoleEl.innerHTML='';pythonOutputLines.forEach(item=>{const row=document.createElement('div');row.className='python-output-line '+item.kind;row.textContent=item.text;consoleEl.appendChild(row)});consoleEl.scrollTop=consoleEl.scrollHeight;}
+ if(pythonCurrentFile&&$('#pythonRuntimeState'))setPythonStatus(pythonRunning?`Running: ${pythonCurrentFile}`:`Ready · ${pythonCurrentFile}`);
+ syncPythonControls();
+}
+function createPythonWorker(){
+ if(pythonWorker)return pythonWorker;
+ const workerMain=function(){
+  importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+  let runtimePromise=null,py=null;
+  const send=(type,extra={})=>postMessage({type,...extra});
+  async function runtime(){
+   if(!runtimePromise)runtimePromise=(async()=>{send('status',{text:'Downloading Python runtime…'});py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/',stdout:(text)=>send('stdout',{text}),stderr:(text)=>send('stderr',{text})});send('ready',{version:py.version});return py;})();
+   return runtimePromise;
+  }
+  self.onmessage=async(event)=>{
+   const msg=event.data||{};
+   try{
+    const p=await runtime();
+    if(msg.type==='run'){
+     send('status',{text:'Running Python…'});
+     await p.loadPackagesFromImports(msg.code);
+     const result=await p.runPythonAsync(msg.code);
+     if(result!==undefined&&result!==null)send('result',{text:String(result)});
+     send('done',{});
+    }else if(msg.type==='install'){
+     send('status',{text:`Installing ${msg.package}…`});
+     try{await p.loadPackage(msg.package)}catch(first){await p.loadPackage('micropip');const micropip=p.pyimport('micropip');try{await micropip.install(msg.package)}finally{micropip.destroy()}}
+     send('installed',{package:msg.package});
+    }
+   }catch(error){send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''})}
+  };
+  runtime().catch(error=>send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''}));
+ };
+ const blob=new Blob([`(${workerMain.toString()})()`],{type:'text/javascript'});pythonWorkerUrl=URL.createObjectURL(blob);pythonWorker=new Worker(pythonWorkerUrl);
+ pythonWorker.onmessage=(event)=>handlePythonWorkerMessage(event.data||{});
+ pythonWorker.onerror=(event)=>{pushPythonOutput('error',event.message||'Python worker error');pythonRunning=false;setPythonStatus('Runtime error');syncPythonControls()};
+ return pythonWorker;
+}
+function handlePythonWorkerMessage(msg){
+ if(msg.type==='status')setPythonStatus(msg.text||'Working…');
+ else if(msg.type==='ready'){setPythonStatus(`Python ${msg.version||'3'} · Pyodide ${PYODIDE_VERSION} ready`);pushPythonOutput('info',`Python runtime ready · Pyodide ${PYODIDE_VERSION}`)}
+ else if(msg.type==='stdout')pushPythonOutput('stdout',msg.text);
+ else if(msg.type==='stderr')pushPythonOutput('stderr',msg.text);
+ else if(msg.type==='result')pushPythonOutput('success',msg.text);
+ else if(msg.type==='done'){pythonRunning=false;setPythonStatus(`Finished · ${pythonCurrentFile}`);pushPythonOutput('success','Process finished.');syncPythonControls()}
+ else if(msg.type==='installed'){setPythonStatus(`Package ready: ${msg.package}`);pushPythonOutput('success',`Package installed: ${msg.package}`);pythonRunning=false;syncPythonControls()}
+ else if(msg.type==='error'){pythonRunning=false;setPythonStatus('Execution error');pushPythonOutput('error',msg.text||'Python error');if(msg.stack)pushPythonOutput('stderr',msg.stack);syncPythonControls()}
+}
+function buildPygameFrame(){
+ if(pythonGameFrame)return pythonGameFrame;
+ const frame=document.createElement('iframe');frame.className='python-game-frame';frame.setAttribute('title','Python Pygame output');frame.setAttribute('sandbox','allow-scripts');
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:#111;color:#ccc;font:12px system-ui;overflow:auto}body{display:flex;flex-direction:column}#gameStatus{padding:5px 8px;color:#9cdcfe;background:#1e1e1e;flex:none}#canvas{display:block;max-width:100%;max-height:calc(100% - 28px);margin:auto;outline:none}canvas{outline:none}
+/* Python workbench refinement (Python-only scope) */
+.python-toolbar{gap:6px;min-height:42px;padding:6px 10px;background:var(--panel2)}
+.python-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:29px;padding:0 11px;font-size:11px;white-space:nowrap}
+.python-toolbar button.primary{background:#168447;border-color:#168447;color:#fff;font-weight:600}
+.python-toolbar button.stop{background:#6f3030;border-color:#8d4545;color:#fff}
+.python-runtime-state{overflow:hidden;text-overflow:ellipsis;max-width:38%;font-variant-numeric:tabular-nums}
+.python-workarea{min-height:150px}
+.python-console{background:var(--editor,#1e1e1e);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.python-output-line{padding:1px 0}
+.python-output-line.error,.python-output-line.stderr{color:#ff8b82}
+.python-output-line.info{color:#82cfff}
+.python-output-line.success{color:#89d185}
+.python-game-host{height:310px;min-height:180px;flex:none;border-top:1px solid var(--border);background:#101216}
+.python-game-host.show{display:block}
+.python-game-frame{width:100%;height:100%;border:0;display:block;background:#101216}
+.python-package-row{flex-wrap:wrap;background:var(--panel2)}
+.python-package-row input{flex:1 1 190px;max-width:none;height:30px}
+.python-package-row button{height:30px;cursor:pointer}
+.python-package-shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;border-top:1px solid var(--border);background:var(--panel2)}
+.python-package-shortcuts .python-shortcut-label{font-size:10px;color:var(--muted);margin-right:3px}
+.python-package-shortcuts button{border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:4px;padding:4px 8px;font-size:10px;cursor:pointer}
+.python-package-shortcuts button:hover{border-color:var(--accent)}
+.python-footnote{font-size:10px;line-height:1.55;padding:7px 10px;white-space:normal;color:var(--muted);background:var(--panel2)}
+</style></head><body><div id="gameStatus">Pygame runtime loading…</div><canvas id="canvas" tabindex="0"></canvas><script>
+const send=(type,extra={})=>parent.postMessage({channel:'vscode-pygame',type,...extra},'*');let py=null,busy=false;
+async function ensure(){if(py)return py;document.getElementById('gameStatus').textContent='Loading Pyodide and pygame-ce…';const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';await new Promise((ok,no)=>{s.onload=ok;s.onerror=()=>no(new Error('Pyodide could not be loaded. Check the internet connection.'));document.head.appendChild(s)});py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/',stdout:text=>send('stdout',{text}),stderr:text=>send('stderr',{text})});send('ready',{version:py.version});document.getElementById('gameStatus').textContent='Loading pygame-ce…';await py.loadPackage('pygame-ce');document.getElementById('gameStatus').textContent='pygame-ce ready · Click the game to use the keyboard';send('pygame-ready',{});return py}
+window.addEventListener('message',async e=>{const m=e.data||{};if(m.channel!=='vscode-pygame')return;if(m.type==='run'){if(busy)return;busy=true;try{const p=await ensure();document.getElementById('gameStatus').textContent='Running Pygame · Click the game for keyboard input';const result=await p.runPythonAsync(m.code);if(result!==undefined&&result!==null)send('result',{text:String(result)});send('done',{})}catch(err){send('error',{text:String(err),stack:err&&err.stack?String(err.stack):''});document.getElementById('gameStatus').textContent='Pygame execution error'}finally{busy=false}}});
+send('frame-ready',{});
+<\/script></body></html>`;
+ pythonGameFrame=frame;return frame;
+}
+window.addEventListener('message',event=>{
+ const msg=event.data||{};if(!pythonGameFrame||event.source!==pythonGameFrame.contentWindow||msg.channel!=='vscode-pygame')return;
+ if(msg.type==='frame-ready'){pythonGameReady=true;if(pythonGameFrame)pythonGameFrame.dataset.ready='1';if(pythonPendingGameCode){const code=pythonPendingGameCode;pythonPendingGameCode=null;pythonGameFrame.contentWindow.postMessage({channel:'vscode-pygame',type:'run',code},'*')}}
+ else if(msg.type==='ready'){setPythonStatus(`Pygame runtime · Python ${msg.version||''}`)}
+ else if(msg.type==='pygame-ready'){pushPythonOutput('success','pygame-ce loaded (browser build).')}
+ else if(msg.type==='stdout')pushPythonOutput('stdout',msg.text);
+ else if(msg.type==='stderr')pushPythonOutput('stderr',msg.text);
+ else if(msg.type==='result')pushPythonOutput('success',msg.text);
+ else if(msg.type==='done'){pythonRunning=false;setPythonStatus(`Finished · ${pythonCurrentFile}`);pushPythonOutput('success','Pygame program finished.');syncPythonControls()}
+ else if(msg.type==='error'){pythonRunning=false;setPythonStatus('Pygame execution error');pushPythonOutput('error',msg.text||'Pygame error');if(msg.stack)pushPythonOutput('stderr',msg.stack);syncPythonControls()}
+});
+function runPythonFile(){
+ if(!activePath||!(/\.py$/i.test(activePath)||language(activePath)==='python')){notify('Pythonファイル（.py）を開いてください');return}
+ const code=getValue(activePath);pythonCurrentFile=activePath;pythonOutputLines=[];pythonRunning=true;showPanel('python');panelHeight=Math.max(panelHeight,300);$('#panel').style.height=panelHeight+'px';renderPythonPanel();pushPythonOutput('info',`▶ ${activePath}`);syncPythonControls();
+ if(/(^|\n)\s*(?:import\s+tkinter|from\s+tkinter\b)/.test(code)){
+  pythonRunning=false;setPythonStatus('Unsupported module');pushPythonOutput('error','ModuleNotFoundError: tkinter is not available in browser Python.');pushPythonOutput('info','tkinter is removed from Pyodide because desktop windows cannot be created inside a browser. Use native Python on Linux Mint for tkinter, or use pygame / HTML canvas for browser-based graphics.');syncPythonControls();return;
+ }
+ const usesPygame=/(?:^|\n)\s*(?:import\s+pygame|from\s+pygame\b)/.test(code);
+ if(usesPygame&&/\bwhile\b/.test(code)&&!(/await\s+asyncio\.sleep\s*\(/.test(code)||/await\s+asyncio\.sleep\s*\(/.test(code))){
+  pythonRunning=false;setPythonStatus('Pygame loop needs async yield');pushPythonOutput('error','Pygame browser run paused: the game loop must yield to the browser.');pushPythonOutput('info','Inside the game loop, add `await asyncio.sleep(0)` and run it from `async def main():` using `asyncio.run(main())`. Click Stop to end a running Pygame program.');syncPythonControls();return;
+ }
+ if(usesPygame){
+  pythonRuntimeMode='pygame';const host=$('#pythonGameHost');host.classList.add('show');host.appendChild(buildPygameFrame());pythonGameReady=false;pythonPendingGameCode=code;setPythonStatus('Starting pygame-ce…');
+  // If an existing frame is already initialized, send directly. Otherwise wait for frame-ready.
+  if(pythonGameFrame.dataset.ready==='1'){pythonGameReady=true;pythonPendingGameCode=null;pythonGameFrame.contentWindow.postMessage({channel:'vscode-pygame',type:'run',code},'*')}
+  else{pythonGameFrame.addEventListener('load',()=>{pythonGameFrame.dataset.ready='1'}, {once:true});}
+ }else{
+  pythonRuntimeMode='worker';$('#pythonGameHost').classList.remove('show');createPythonWorker().postMessage({type:'run',code,filename:activePath});setPythonStatus('Starting Python runtime…');
+ }
+}
+function stopPythonRun(){
+ if(!pythonRunning){setPythonStatus('Ready');return}
+ if(pythonRuntimeMode==='pygame'){
+  if(pythonGameFrame){pythonGameFrame.remove();pythonGameFrame=null;}pythonGameReady=false;pythonPendingGameCode=null;$('#pythonGameHost')?.classList.remove('show');
+ }else if(pythonWorker){pythonWorker.terminate();pythonWorker=null;pythonWorkerReady=false;if(pythonWorkerUrl){URL.revokeObjectURL(pythonWorkerUrl);pythonWorkerUrl=''}}
+ pythonRunning=false;setPythonStatus('Stopped · runtime will reload next time');pushPythonOutput('info','Execution stopped.');syncPythonControls();
+}
+async function installPythonPackage(){
+ const input=$('#pythonPackageInput'),name=(input?.value||'').trim();if(!name)return;
+ if(!/^[A-Za-z0-9_.-]+$/.test(name)){pushPythonOutput('error','Package name contains unsupported characters.');return}
+ pythonCurrentFile=activePath||'(package manager)';pythonRunning=true;showPanel('python');renderPythonPanel();setPythonStatus(`Installing ${name}…`);pushPythonOutput('info',`Installing package: ${name}`);syncPythonControls();
+ try{createPythonWorker().postMessage({type:'install',package:name});input.value=''}catch(error){pythonRunning=false;pushPythonOutput('error',String(error));syncPythonControls()}
+}
+function insertPythonPygameTemplate(){
+ if(!activePath||!(/\.py$/i.test(activePath)||language(activePath)==='python')){notify('先にPythonファイルを開いてください');return}
+ const sample=`import asyncio\nimport pygame\n\nasync def main():\n    pygame.init()\n    screen = pygame.display.set_mode((640, 420))\n    pygame.display.set_caption("My Pygame")\n    clock = pygame.time.Clock()\n    x, y = 320, 210\n    running = True\n\n    while running:\n        for event in pygame.event.get():\n            if event.type == pygame.QUIT:\n                running = False\n\n        keys = pygame.key.get_pressed()\n        x += (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]) * 4\n        y += (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * 4\n        screen.fill((24, 32, 48))\n        pygame.draw.circle(screen, (70, 170, 255), (x, y), 24)\n        pygame.display.flip()\n        clock.tick(60)\n        await asyncio.sleep(0)  # Give the browser time to draw and handle input\n\n    pygame.quit()\n\nasyncio.run(main())`;
+ setValue(activePath,sample);if(editor&&monacoReady)editor.focus();else $('#fallbackEditor').focus();pushPythonOutput('info','Pygame sample inserted into the active Python file. Save with Ctrl+S.');
+}
+
+function renderTerminal(){const body=$('#panelBody');body.innerHTML='';const welcome=document.createElement('div');welcome.className='terminal-output terminal-muted';welcome.textContent='Visual Studio Code Terminal\nこのターミナルはブラウザー内のシミュレーターです。help で利用可能なコマンドを表示します。';body.appendChild(welcome);terminalHistory.forEach(item=>{const p=document.createElement('div');p.className='terminal-line';p.innerHTML='<span class="terminal-prompt">➜</span><span></span>';p.lastChild.textContent=item.cmd;body.appendChild(p);if(item.out){const o=document.createElement('div');o.className='terminal-output';o.textContent=item.out;body.appendChild(o)}});const line=document.createElement('div');line.className='terminal-line';line.innerHTML='<span class="terminal-prompt">➜</span><span class="terminal-muted">web-project</span><span style="color:#569cd6">$</span><input class="terminal-input" id="terminalInput" autocomplete="off" spellcheck="false">';body.appendChild(line);const inp=$('#terminalInput');inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const cmd=inp.value.trim();if(cmd){const out=terminalCommand(cmd);terminalHistory.push({cmd,out});if(terminalHistory.length>100)terminalHistory.shift();renderTerminal()} }else if(e.key==='ArrowUp'){e.preventDefault();terminalHistoryIndex=Math.min(terminalHistoryIndex+1,terminalHistory.length-1);inp.value=terminalHistory[terminalHistory.length-1-terminalHistoryIndex]?.cmd||''}else if(e.key==='ArrowDown'){e.preventDefault();terminalHistoryIndex=Math.max(-1,terminalHistoryIndex-1);inp.value=terminalHistory[terminalHistory.length-1-terminalHistoryIndex]?.cmd||''}})}
+function terminalCommand(cmd){const [name,...args]=cmd.split(' ');switch(name){case'help':return'利用可能なコマンド:\n  help       コマンド一覧\n  ls         ファイル一覧\n  pwd        ワークスペースの場所\n  clear      ターミナルをクリア\n  echo TEXT  テキストを表示\n  open FILE  ファイルを開く\n  run        HTMLプレビューを開く\n  date       現在の日付';case'ls':return Object.keys(files).join('   ')||'(empty)';case'pwd':return'/workspace/web-project (browser workspace)';case'clear':terminalHistory=[];return'';case'echo':return args.join(' ');case'open':if(files[args[0]]!==undefined){openPath(args[0]);return`Opened ${args[0]}`}return`File not found: ${args[0]||''}`;case'run':runActiveFile();return'Running active file...';case'date':return new Date().toString();case'whoami':return'web-user';case'node':return'Node.js is not installed in this browser terminal.';case'npm':return'npm is not available in the browser terminal.';default:return`command not found: ${name}\nType "help" to see available commands.`}}
+function renderProblems(){const body=$('#panelBody');body.innerHTML='';const list=[];Object.entries(files).forEach(([p,c])=>{c.split('\n').forEach((line,i)=>{if(line.includes('TODO')||line.includes('FIXME'))list.push({p,line:i+1,text:line.trim(),type:'warning'})})});const div=document.createElement('div');div.className='problems-list';if(!list.length)div.innerHTML='<div style="color:#888;padding:8px">No problems have been detected in the current workspace.</div>';list.forEach(x=>{const d=document.createElement('div');d.className='problem-row';d.innerHTML='<span class="problem-warning">⚠</span><span></span><span style="color:#888;margin-left:auto"></span>';d.children[1].textContent=x.text;d.children[2].textContent=`${x.p} (${x.line}, 1)`;d.onclick=()=>{openPath(x.p);if(editor)editor.revealLineInCenter(x.line)};div.appendChild(d)});body.appendChild(div);$('#problemCount').textContent=list.length?` ${list.length}`:''}
+function renderSettings(){ $('#sideTitle').textContent='SETTINGS';$('#sideHeadActions').innerHTML='';$('#sideContent').innerHTML=`<div class="search-box"><input placeholder="Search settings" id="settingsSearch"></div><div class="settings-view" style="padding:8px 12px"><h3 style="font-size:13px;font-weight:500">${uiLanguage==='en'?'Commonly Used':'よく使う設定'}</h3><p style="color:#888;font-size:11px">${uiLanguage==='en'?'Choose a language and configure your editor.':'表示言語とエディターの設定を変更できます。'}</p><div class="setting-row"><div><label>${uiLanguage==='en'?'Display Language':'表示言語'}</label><small>${uiLanguage==='en'?'Choose the interface language.':'画面表示に使用する言語を選択します。'}</small></div><select id="languageSetting"><option value="ja">日本語</option><option value="en">English</option></select></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Color Theme':'カラーテーマ'}</label><small>${uiLanguage==='en'?'Choose a color theme for the editor.':'エディターの配色を選択します。'}</small></div><select id="themeSetting"><option value="dark">Dark Modern</option><option value="light">Light Modern</option><option value="monokai">Monokai</option><option value="github-dark">GitHub Dark</option><option value="solarized-dark">Solarized Dark</option><option value="quiet-light">Quiet Light</option><option value="high-contrast">High Contrast</option></select></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Font Size':'フォントサイズ'}</label><small>${uiLanguage==='en'?'Controls the font size in pixels.':'文字の大きさを設定します。'}</small></div><input id="fontSetting" type="number" min="10" max="28" value="${fontSize}" style="width:74px;min-width:74px"></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Tab Size':'タブ幅'}</label><small>${uiLanguage==='en'?'The number of spaces a tab is equal to.':'Tabキーで挿入する空白の数です。'}</small></div><select id="tabSetting"><option>2</option><option>4</option><option>8</option></select></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Word Wrap':'折り返し'}</label><small>${uiLanguage==='en'?'Controls how lines should wrap.':'長い行の折り返しを設定します。'}</small></div><select id="wrapSetting"><option value="off">off</option><option value="on">on</option></select></div><div class="setting-row"><div><label>Minimap</label><small>${uiLanguage==='en'?'Show the code minimap.':'コードのミニマップを表示します。'}</small></div><input type="checkbox" id="minimapSetting" style="min-width:auto"></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Auto Save':'自動保存'}</label><small>${uiLanguage==='en'?'Save locally and sync to linked PC files.':'ブラウザー内に保存し、接続中のPCファイルにも反映します。'}</small></div><input type="checkbox" id="autoSaveSetting" style="min-width:auto"></div><div class="setting-row"><div><label>${uiLanguage==='en'?'Reset Workspace':'ワークスペースを初期化'}</label><small>${uiLanguage==='en'?'Clear the current browser workspace. This does not delete PC files.':'ブラウザー内のワークスペースを空にします。PC上のファイルは削除されません。'}</small></div><button class="secondary-btn" id="resetWorkspace">Reset</button></div></div>`;$('#themeSetting').value=theme;$('#languageSetting').value=uiLanguage;$('#languageSetting').onchange=e=>{uiLanguage=e.target.value==='en'?'en':'ja';applyUiLanguage();persist();renderSettings();if(!activePath)renderWelcome();notify(uiLanguage==='en'?'Language changed':'表示言語を変更しました')};$('#tabSetting').value=String(tabSize);$('#wrapSetting').value=wordWrap;$('#minimapSetting').checked=minimap;$('#autoSaveSetting').checked=autoSave;$('#themeSetting').onchange=e=>applyTheme(e.target.value);$('#fontSetting').onchange=e=>{fontSize=Math.max(10,Math.min(28,Number(e.target.value)||13));if(editor)editor.updateOptions({fontSize});persist()};$('#tabSetting').onchange=e=>{tabSize=Number(e.target.value);if(editor)editor.updateOptions({tabSize});persist()};$('#wrapSetting').onchange=e=>{wordWrap=e.target.value;if(editor)editor.updateOptions({wordWrap});persist()};$('#minimapSetting').onchange=e=>{minimap=e.target.checked;if(editor)editor.updateOptions({minimap:{enabled:minimap}});persist()};$('#autoSaveSetting').onchange=e=>{autoSave=e.target.checked;persist()};$('#resetWorkspace').onclick=()=>{if(!confirm('開いているブラウザー内ワークスペースを空にしますか？PC上の元ファイルは削除されません。'))return;files={};tabs=[];activePath='';dirty.clear();models.forEach(m=>m.dispose());models.clear();workspaceDirectoryHandle=null;fsFileHandles.clear();persist();showWelcome();renderTree();notify('ワークスペースを空にしました')}}
+function updateStatus(){const path=activePath;let line=1,col=1,lang=path?language(path).toUpperCase():' ';if(editor&&monacoReady&&editor.getPosition()){line=editor.getPosition().lineNumber;col=editor.getPosition().column}else if(!monacoReady&&path){const v=$('#fallbackEditor').value,pos=$('#fallbackEditor').selectionStart;const before=v.slice(0,pos).split('\n');line=before.length;col=before[before.length-1].length+1}$('#statusLn').textContent=`Ln ${line}, Col ${col}`;$('#statusSpaces').textContent=`Spaces: ${tabSize}`;$('#statusLang').textContent=lang||'Plain Text';const problems=Object.values(files).reduce((n,c)=>n+(c.match(/TODO|FIXME/g)||[]).length,0);$('#statusProblems').innerHTML=`ⓧ 0 <span>⚠ ${problems}</span>`}
+function openDialog(mode,initial=''){dialogMode=mode;dialogIndex=0;$('#overlay').classList.add('show');$('#dialogInput').value=initial;$('#dialogHint').textContent=mode==='language'?'Select Language Mode':mode==='commands'?'Show and Run Commands':mode==='quickopen'?'Go to File':mode==='quickcommand'?'Search files and commands':'Search';updateDialog();$('#dialogInput').focus();$('#dialogInput').select()}
+const commands=[['Explorer: Focus on Files','viewExplorer'],['View: Toggle Side Bar','sidebar'],['View: Toggle Panel','panel'],['View: Toggle Terminal','terminal'],['Terminal: New Terminal','terminal'],['File: New Text File','newfile'],['File: Save','save'],['File: Save As','saveas'],['File: Save All','saveall'],['File: Open File','openfile'],['File: Open Folder','openfolder'],['File: Export Workspace','export'],['Run: Start Debugging','run'],['Python: Run Python File','pythonrun'],['Python: Run with Linux Python','pythonnative'],['Python: Stop','pythonstop'],['Preferences: Color Theme','theme'],['Preferences: Open Settings','settings'],['Editor: Toggle Word Wrap','wrap'],['Editor: Increase Font Size','fontup'],['Editor: Decrease Font Size','fontdown'],['View: Toggle Zen Mode','zen'],['Agent: Open Local Agent','viewAgent'],['Agent: Toggle ON/OFF','toggleAgent'],['View: Welcome','welcome'],['Help: About','about']];
+function updateDialog(){const q=$('#dialogInput').value.toLowerCase();let items=[];if(dialogMode==='commands'||dialogMode==='quickcommand')items=commands.filter(c=>c[0].toLowerCase().includes(q)).map(c=>({label:c[0],id:c[1],icon:'⌘'}));else if(dialogMode==='quickopen')items=Object.keys(files).filter(p=>p.toLowerCase().includes(q)).map(p=>({label:p,id:p,icon:fileIcon(p)}));else if(dialogMode==='goto'){const max=getValue().split('\n').length;const n=Math.max(1,Math.min(max,Number(q)||1));items=[{label:`Go to Line ${n}`,id:String(n),icon:'↳'}]}dialogItems=items;dialogIndex=0;const el=$('#dialogResults');el.innerHTML='';if(!items.length){el.innerHTML='<div class="dialog-empty">No matching results</div>';return}items.slice(0,80).forEach((it,i)=>{const d=document.createElement('div');d.className='dialog-result'+(i===0?' selected':'');d.innerHTML='<span></span><span></span>';d.children[0].textContent=it.icon;d.children[1].textContent=it.label;d.onclick=()=>selectDialogItem(i);el.appendChild(d)})}
+function selectDialogItem(i){const it=dialogItems[i];if(!it)return;$('#overlay').classList.remove('show');if(dialogMode==='commands'||dialogMode==='quickcommand')executeCommand(it.id);else if(dialogMode==='quickopen')openPath(it.id);else if(dialogMode==='goto'){const n=Number(it.id);if(editor){editor.revealLineInCenter(n);editor.setPosition({lineNumber:n,column:1})}}}
+function executeCommand(id){switch(id){case'palette':openCommandPalette();break;case'viewExplorer':setView('explorer');break;case'viewAgent':setView('agent');break;case'toggleAgent':agentEnabled=!agentEnabled;$('#agentDot').style.display=agentEnabled?'block':'none';persist();notify(`Local Agent: ${agentEnabled?'ON':'OFF'}`);if(currentView==='agent')renderAgent();break;case'sidebar':toggleSidebar();break;case'panel':panelVisible?hidePanel():showPanel('terminal');break;case'terminal':showPanel('terminal');break;case'newfile':createFile('');break;case'save':saveFile();break;case'saveas':saveFile(activePath,true);break;case'saveall':saveAll();break;case'openfile':openNativeFiles();break;case'openfolder':openNativeFolder();break;case'export':exportWorkspace();break;case'run':runActiveFile();break;case'pythonrun':runPythonFile();break;case'pythonnative':runNativePythonFile();break;case'pythonstop':stopPythonRun();break;case'theme':setView('settings');break;case'settings':setView('settings');break;case'wrap':wordWrap=wordWrap==='off'?'on':'off';if(editor)editor.updateOptions({wordWrap});persist();notify(`Word Wrap: ${wordWrap}`);break;case'fontup':fontSize=Math.min(28,fontSize+1);editor?.updateOptions({fontSize});persist();break;case'fontdown':fontSize=Math.max(10,fontSize-1);editor?.updateOptions({fontSize});persist();break;case'zen':document.querySelector('.titlebar').style.display=document.querySelector('.titlebar').style.display==='none'?'flex':'none';document.querySelector('.activity').style.display=document.querySelector('.activity').style.display==='none'?'flex':'none';document.querySelector('.statusbar').style.display=document.querySelector('.statusbar').style.display==='none'?'flex':'none';break;case'welcome':showWelcome();break;case'about':alert('Visual Studio Code\n独立したブラウザー版コードエディターです。Microsoft公式製品ではありません。\nLocal AgentはAPIを使わないルールベース補助機能です。');break}}
+$('#dialogInput').addEventListener('input',updateDialog);$('#dialogInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('#overlay').classList.remove('show')}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();dialogIndex=(dialogIndex+(e.key==='ArrowDown'?1:-1)+dialogItems.length)%dialogItems.length;$$('.dialog-result').forEach((d,i)=>d.classList.toggle('selected',i===dialogIndex))}else if(e.key==='Enter'){e.preventDefault();selectDialogItem(dialogIndex)}});$('#overlay').addEventListener('mousedown',e=>{if(e.target===$('#overlay'))$('#overlay').classList.remove('show')});
+function toggleSplitEditor(){if(!monacoReady||!editor){notify('分割エディターにはMonaco Editorの読み込みが必要です');return}splitEnabled=!splitEnabled;const wrap=$('#editorWrap');if(splitEnabled){wrap.classList.add('split');$('#editorSecondary').style.display='block';if(!editorSecondary){editorSecondary=monaco.editor.create($('#editorSecondary'),{value:'',language:'plaintext',theme:'vscode-'+theme,automaticLayout:true,fontSize,tabSize,insertSpaces:true,minimap:{enabled:false},wordWrap,scrollBeyondLastLine:false,roundedSelection:false,lineNumbers:'on',padding:{top:8,bottom:8},fontFamily:'Consolas, \"Courier New\", monospace'});}if(editor.getModel())editorSecondary.setModel(editor.getModel());}else{wrap.classList.remove('split');$('#editorSecondary').style.display='none'}editor.layout();if(editorSecondary)editorSecondary.layout();notify(splitEnabled?'分割エディターを開きました':'分割エディターを閉じました')}
+function toggleSidebar(){sidebarVisible=!sidebarVisible;$('#sidebar').style.display=sidebarVisible?'flex':'none'}
+function menuItems(name){const all={File:[['New Text File','newfile','Ctrl+N'],['Open File...','openfile','Ctrl+O'],['Open Folder...','openfolder',''],['Save','save','Ctrl+S'],['Save As...','saveas','Ctrl+Shift+S'],['Save All','saveall','Ctrl+K S'],['Download Current File','download',''],['Export Workspace...','export',''],['Close Editor','close','Ctrl+W']],Edit:[['Undo','undo','Ctrl+Z'],['Redo','redo','Ctrl+Y'],['Find','find','Ctrl+F'],['Replace','replace','Ctrl+H'],['Find in Files','findfiles','Ctrl+Shift+F']],Selection:[['Select All','selectall','Ctrl+A'],['Expand Selection','expand',''],['Copy Line Up','copyup','Alt+Shift+↑']],View:[['Command Palette...','palette','Ctrl+Shift+P'],['Explorer','viewExplorer','Ctrl+Shift+E'],['Search','viewSearch','Ctrl+Shift+F'],['Source Control','viewGit','Ctrl+Shift+G'],['Extensions','viewExtensions','Ctrl+Shift+X'],['Local Agent','viewAgent',''],['Appearance: Toggle Side Bar','sidebar','Ctrl+B'],['Appearance: Toggle Panel','panel','Ctrl+J'],['Terminal','terminal','Ctrl+`'],['Settings','settings','']],Go:[['Go to File...','quickopen','Ctrl+P'],['Go to Line...','goto','Ctrl+G']],Run:[['Start Debugging','run','F5'],['Stop Debugging','stop','Shift+F5']],Terminal:[['New Terminal','terminal','Ctrl+Shift+`'],['Toggle Terminal','terminal','Ctrl+`']],Help:[['Welcome','welcome',''],['About','about','']]};return all[name]||[]}
+function doMenuAction(id){if(id==='download'){downloadFile(activePath);return}if(id==='close'){if(activePath)closeTab(activePath);return}if(id==='undo'){editor?.trigger('menu','undo',null);return}if(id==='redo'){editor?.trigger('menu','redo',null);return}if(id==='find'){editor?.trigger('menu','actions.find',null);return}if(id==='replace'){editor?.trigger('menu','editor.action.startFindReplaceAction',null);return}if(id==='selectall'){editor?.trigger('menu','editor.action.selectAll',null);return}if(id==='findfiles'){setView('search');return}if(id==='viewSearch'){setView('search');return}if(id==='viewGit'){setView('git');return}if(id==='viewExtensions'){setView('extensions');return}if(id==='welcome'){showWelcome();return}executeCommand(id)}
+$('#menubar').addEventListener('click',e=>{const b=e.target.closest('button[data-menu]');if(!b)return;const name=b.dataset.menu;const pop=$('#menuPopover');if(menuOpen===name){pop.style.display='none';menuOpen='';return}menuOpen=name;$$('#menubar button').forEach(x=>x.classList.toggle('open',x===b));pop.innerHTML='';menuItems(name).forEach(([label,id,shortcut])=>{const btn=document.createElement('button');btn.innerHTML='<span></span><span class="shortcut"></span>';btn.children[0].textContent=label;btn.children[1].textContent=shortcut;btn.onclick=()=>{pop.style.display='none';menuOpen='';doMenuAction(id)};pop.appendChild(btn)});pop.style.display='block';const r=b.getBoundingClientRect();pop.style.left=Math.min(r.left,innerWidth-230)+'px'});document.addEventListener('click',e=>{if(!e.target.closest('#menubar')&&!e.target.closest('#menuPopover')){$('#menuPopover').style.display='none';menuOpen='';$$('#menubar button').forEach(x=>x.classList.remove('open'))}if(!e.target.closest('#contextMenu'))$('#contextMenu').style.display='none'});
+$('#topSidebar').onclick=toggleSidebar;$('#splitEditor').onclick=toggleSplitEditor;$('#editorSplitBtn').onclick=toggleSplitEditor;$('#runBtn').onclick=runActiveFile;$('#closePanel').onclick=hidePanel;$('#newTerminal').onclick=()=>showPanel('terminal');$('#panelMax').onclick=()=>{panelHeight=panelHeight>300?220:Math.min(innerHeight-140,innerHeight*.7);$('#panel').style.height=panelHeight+'px'};$$('.panel-tab').forEach(b=>b.onclick=()=>{currentPanel=b.dataset.panel;renderPanel();updatePanelTabs()});
+$('#activity').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view)});$('#outlineToggle').onclick=()=>notify('アウトラインは現在のファイルの構造表示に対応予定です');$('#timelineToggle').onclick=()=>notify('タイムライン履歴はブラウザー保存のため未対応です');
+$('#fileInput').onchange=e=>{importFiles(e.target.files);e.target.value=''};$('#folderInput').onchange=e=>{importFiles(e.target.files);e.target.value=''};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files)});
+$('#panelResize').addEventListener('mousedown',e=>{const start=e.clientY,h=$('#panel').getBoundingClientRect().height;function move(ev){panelHeight=Math.max(100,Math.min(innerHeight-100,h+start-ev.clientY));$('#panel').style.height=panelHeight+'px'}function up(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up)}document.addEventListener('mousemove',move);document.addEventListener('mouseup',up)});
+
+
+function applyUiLanguage(){const en=uiLanguage==='en';document.documentElement.lang=uiLanguage;$('#commandCenter').placeholder=en?'Search files and commands':'ファイルとコマンドを検索';const menuJa=['ファイル','編集','選択','表示','移動','実行','ターミナル','ヘルプ'],menuEn=['File','Edit','Selection','View','Go','Run','Terminal','Help'];$$('#menubar button').forEach((b,i)=>b.textContent=(en?menuEn:menuJa)[i]||b.textContent);const panelJa=['ターミナル','問題','出力','デバッグ コンソール','プレビュー','PYTHON'],panelEn=['TERMINAL','PROBLEMS','OUTPUT','DEBUG CONSOLE','PREVIEW','PYTHON'];$$('.panel-tab').forEach((b,i)=>{const count=i===1?($('#problemCount')?.textContent||''):'';b.innerHTML=(en?panelEn:panelJa)[i]+(i===1?'<span id="problemCount"></span>':'');if(i===1)$('#problemCount').textContent=count;});$('#runBtn').textContent=en?'▷ Run':'▷ 実行';updateRunActionButton();$('#statusEncoding').textContent='UTF-8';if(!activePath&&$('#welcome').style.display!=='none')renderWelcome();}
+
+function currentCommandItems(){return commands.map(c=>({label:c[0],id:c[1],icon:'⌘',shortcut:''}));}
+function openCommandPalette(){const input=$('#commandCenter');$('#commandPalette').hidden=false;input.focus();input.select();renderCommandPalette();}
+function closeCommandPalette(){ $('#commandPalette').hidden=true;$('#commandCenter').blur(); }
+function renderCommandPalette(){const input=$('#commandCenter'),pop=$('#commandPalette');if(!input||!pop)return;const q=input.value.trim().toLowerCase();const isCommand=q.startsWith('>');const query=isCommand?q.slice(1).trim():q;let items=[];if(!query&&!isCommand){items=[{label:uiLanguage==='en'?'Show All Commands':'すべてのコマンドを表示',id:'__all__',icon:'⌘',type:'all'},{label:uiLanguage==='en'?'Go to File...':'ファイルへ移動...',id:'__files__',icon:'↗',type:'files'},{label:uiLanguage==='en'?'Open File...':'ファイルを開く...',id:'openfile',icon:'＋',type:'command'},{label:uiLanguage==='en'?'Open Folder...':'フォルダーを開く...',id:'openfolder',icon:'▣',type:'command'}];}else if(isCommand){items=currentCommandItems().filter(x=>!query||x.label.toLowerCase().includes(query)).map(x=>({...x,type:'command'}));}else{const matchedFiles=Object.keys(files).filter(path=>path.toLowerCase().includes(query)).slice(0,25).map(path=>({label:path,id:path,icon:fileIcon(path),type:'file'}));const matchedCommands=currentCommandItems().filter(x=>x.label.toLowerCase().includes(query)).map(x=>({...x,type:'command'}));items=[...matchedFiles,...matchedCommands].slice(0,50);}
+ paletteItems=items;paletteIndex=0;pop.innerHTML=`<div class="palette-heading">${isCommand?'Commands':query?(uiLanguage==='en'?'Files and commands':'ファイルとコマンド'):(uiLanguage==='en'?'Quick Actions':'クイック操作')}</div>`;if(!items.length){const empty=document.createElement('div');empty.className='dialog-empty';empty.textContent=uiLanguage==='en'?'No matching results':'一致する項目がありません';pop.appendChild(empty);return;}items.forEach((it,i)=>{const row=document.createElement('div');row.className='palette-row'+(i===0?' selected':'');row.innerHTML='<span class="palette-icon"></span><span class="palette-label"></span><span class="palette-shortcut"></span>';row.children[0].textContent=it.icon;row.children[1].textContent=it.label;row.children[2].textContent=it.shortcut||'';row.onclick=()=>selectPaletteItem(i);pop.appendChild(row);});}
+function selectPaletteItem(index){const it=paletteItems[index];if(!it)return;closeCommandPalette();if(it.type==='file')openPath(it.id);else if(it.type==='all')openDialog('commands');else if(it.type==='files')openDialog('quickopen');else executeCommand(it.id);}
+function paletteKeydown(e){if($('#commandPalette').hidden)return;if((e.key==='ArrowDown'||e.key==='ArrowUp')&&paletteItems.length){e.preventDefault();paletteIndex=(paletteIndex+(e.key==='ArrowDown'?1:-1)+paletteItems.length)%paletteItems.length;$$('.palette-row').forEach((r,i)=>r.classList.toggle('selected',i===paletteIndex));return;}if(e.key==='Enter'){e.preventDefault();selectPaletteItem(paletteIndex);return;}if(e.key==='Escape'){e.preventDefault();closeCommandPalette();return;}}
+$('#commandCenter').addEventListener('focus',openCommandPalette);$('#commandCenter').addEventListener('input',renderCommandPalette);$('#commandCenter').addEventListener('keydown',paletteKeydown);document.addEventListener('pointerdown',e=>{if(!e.target.closest('.command-wrap'))$('#commandPalette').hidden=true;});
+function completionSuggestionsAtCursor(){if(!activePath||! /\.html?$/i.test(activePath))return [];let value='',offset=0;if(monacoReady&&editor&&editor.getModel()){const model=editor.getModel(),pos=editor.getPosition();if(!pos)return [];value=model.getValue();offset=model.getOffsetAt(pos);}else{const ta=$('#fallbackEditor');value=ta.value;offset=ta.selectionStart;}const before=value.slice(0,offset),linePrefix=before.slice(before.lastIndexOf('\n')+1);const match=linePrefix.match(/<\/([a-zA-Z][\w:-]*)?$/);if(match){const typed=match[1]||'',scan=before.slice(0,before.lastIndexOf('</')),tags=getUnclosedHtmlTags(scan);return [...new Set(tags.slice().reverse())].filter(t=>t.startsWith(typed)).map(t=>({label:`</${t}>`,insert:`${t.slice(typed.length)}>` ,detail:'閉じタグを補完'}));}const abbr=linePrefix.match(/(?:^|\s)(!|html:5)$/);if(abbr)return [{label:'HTML5 document',insert:htmlStarterSnippet(),replaceToken:abbr[1],detail:'HTML5基本構造（bodyなし）'}];return [];}
+function refreshCompletionPopup(){const list=completionSuggestionsAtCursor();completionCandidates=list;if(!list.length){hideCompletionPopup();return;}completionIndex=0;renderCompletionPopup();}
+function renderCompletionPopup(){const pop=$('#completionPopup');if(!pop)return;if(!completionCandidates.length){hideCompletionPopup();return;}pop.innerHTML='';completionCandidates.slice(0,30).forEach((it,i)=>{const row=document.createElement('div');row.className='completion-item'+(i===completionIndex?' selected':'');row.innerHTML='<span class="completion-icon"></span><span class="completion-label"></span><span class="completion-detail"></span>';row.children[0].textContent=it.label==='HTML5 document'?'HTML':'</>';row.children[1].textContent=it.label;row.children[2].textContent=it.detail;row.onclick=()=>acceptCompletion(i);pop.appendChild(row);});const wrap=$('#editorWrap'),rect=wrap.getBoundingClientRect();let x=90,y=30;if(monacoReady&&editor){const pos=editor.getPosition(),coords=pos&&editor.getScrolledVisiblePosition(pos);const er=editor.getDomNode()?.getBoundingClientRect();if(coords&&er){x=er.left-rect.left+coords.left;y=er.top-rect.top+coords.top+coords.height+2;}}else{const ta=$('#fallbackEditor'),txt=ta.value.slice(0,ta.selectionStart),line=txt.split('\n').length;x=62+Math.min(500,(txt.split('\n').pop()||'').length*7.5);y=10+line*20;}pop.style.left=Math.max(4,Math.min(x,Math.max(4,rect.width-320)))+'px';pop.style.top=Math.max(4,Math.min(y,Math.max(4,rect.height-80)))+'px';pop.classList.add('show');wrap.classList.add('has-custom-completion');}
+function hideCompletionPopup(){const pop=$('#completionPopup');if(pop)pop.classList.remove('show');$('#editorWrap').classList.remove('has-custom-completion');completionCandidates=[];}
+function acceptCompletion(index=0){const item=completionCandidates[index];if(!item)return;if(monacoReady&&editor){const model=editor.getModel(),pos=editor.getPosition();if(!model||!pos)return;const before=model.getValue().slice(0,model.getOffsetAt(pos));const prefix=before.slice(before.lastIndexOf('\n')+1);let insert=item.insert,start=pos.column;if(item.replaceToken){start-=item.replaceToken.length;const r=new monaco.Range(pos.lineNumber,start,pos.lineNumber,pos.column);editor.executeEdits('vscode-local-completion',[{range:r,text:insert}]);editor.setPosition({lineNumber:pos.lineNumber,column:start+insert.length});}else{editor.executeEdits('vscode-local-completion',[{range:new monaco.Range(pos.lineNumber,pos.column,pos.lineNumber,pos.column),text:insert}]);editor.setPosition({lineNumber:pos.lineNumber,column:pos.column+insert.length});}editor.focus();}else{const ta=$('#fallbackEditor'),a=ta.selectionStart,b=ta.selectionEnd,before=ta.value.slice(0,a),linePrefix=before.slice(before.lastIndexOf('\n')+1);if(item.replaceToken){const start=a-item.replaceToken.length;ta.setRangeText(item.insert,start,b,'end');}else ta.setRangeText(item.insert,a,b,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();}hideCompletionPopup();}
+function handleCompletionKey(e){if(completionCandidates.length&&(e.key==='Tab'||e.key==='Enter')){e.preventDefault();acceptCompletion(completionIndex);return;}if(completionCandidates.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();completionIndex=(completionIndex+(e.key==='ArrowDown'?1:-1)+completionCandidates.length)%completionCandidates.length;renderCompletionPopup();return;}if(e.key==='Escape'&&completionCandidates.length){hideCompletionPopup();}}
+
+function keyHandler(e){const mod=e.ctrlKey||e.metaKey;if(e.key==='Escape'&&$('#overlay').classList.contains('show')){$('#overlay').classList.remove('show');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='p'){e.preventDefault();openCommandPalette();return}if(mod&&e.key.toLowerCase()==='p'){e.preventDefault();openDialog('quickopen');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='e'){e.preventDefault();setView('explorer');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();setView('search');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='g'){e.preventDefault();setView('git');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='d'){e.preventDefault();setView('debug');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='x'){e.preventDefault();setView('extensions');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();setView('agent');return}if(mod&&e.key.toLowerCase()==='b'){e.preventDefault();toggleSidebar();return}if(mod&&e.key.toLowerCase()==='j'){e.preventDefault();panelVisible?hidePanel():showPanel('terminal');return}if(mod&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveFile(activePath,true);return}if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveFile();return}if(mod&&e.key.toLowerCase()==='w'){e.preventDefault();if(activePath)closeTab(activePath);return}if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();openNativeFiles();return}if(mod&&e.key.toLowerCase()==='n'){e.preventDefault();createFile('');return}if(e.key==='F5'){e.preventDefault();runActiveFile();return}if(e.key==='F1'){e.preventDefault();openDialog('commands');return}if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();openDialog('goto');return}if(mod&&e.key.toLowerCase()==='`'){e.preventDefault();showPanel('terminal');return}if(mod&&e.key.toLowerCase()==='f'&&!e.shiftKey){if(editor)editor.trigger('keyboard','actions.find',null);else{const q=prompt('Find');if(q){const v=getValue();const pos=v.indexOf(q);if(pos>=0)$('#fallbackEditor').setSelectionRange(pos,pos+q.length)}}return}if(mod&&e.key.toLowerCase()==='h'){if(editor)editor.trigger('keyboard','editor.action.startFindReplaceAction',null);return}}
+document.addEventListener('keydown',keyHandler);
+$('#statusLang').onclick=()=>openDialog('language');$('#statusSpaces').onclick=()=>{tabSize=tabSize===2?4:2;editor?.updateOptions({tabSize});persist();updateStatus()};$('#statusProblems').onclick=()=>showPanel('problems');$('#statusBell').onclick=()=>notify('通知はありません');
+// Keyboard-friendly fallback editor status.
+$('#fallbackEditor').addEventListener('keyup',()=>{updateStatus();refreshCompletionPopup()});$('#fallbackEditor').addEventListener('click',()=>{updateStatus();refreshCompletionPopup()});
+
+
+/* ---------------- Version 4 workbench behavior ---------------- */
+const themeCatalog={
+ dark:{base:'vs-dark',colors:{'editor.background':'#1e1e1e','editorLineNumber.foreground':'#858585','editorLineNumber.activeForeground':'#c6c6c6','editorCursor.foreground':'#aeafad','editor.selectionBackground':'#264f78'}},
+ light:{base:'vs',colors:{'editor.background':'#ffffff','editorLineNumber.foreground':'#999999','editorLineNumber.activeForeground':'#333333','editorCursor.foreground':'#333333','editor.selectionBackground':'#add6ff'}},
+ monokai:{base:'vs-dark',rules:[{token:'comment',foreground:'88846f'},{token:'string',foreground:'e6db74'},{token:'keyword',foreground:'f92672'},{token:'number',foreground:'ae81ff'},{token:'type',foreground:'a6e22e'}],colors:{'editor.background':'#272822','editorLineNumber.foreground':'#75715e','editor.selectionBackground':'#49483e'}},
+ 'github-dark':{base:'vs-dark',rules:[{token:'comment',foreground:'8b949e'},{token:'string',foreground:'a5d6ff'},{token:'keyword',foreground:'ff7b72'},{token:'number',foreground:'79c0ff'},{token:'type',foreground:'ffa657'}],colors:{'editor.background':'#0d1117','editorLineNumber.foreground':'#6e7681','editor.selectionBackground':'#264f78'}},
+ 'solarized-dark':{base:'vs-dark',rules:[{token:'comment',foreground:'586e75'},{token:'string',foreground:'2aa198'},{token:'keyword',foreground:'859900'},{token:'number',foreground:'d33682'},{token:'type',foreground:'b58900'}],colors:{'editor.background':'#002b36','editorLineNumber.foreground':'#657b83','editor.selectionBackground':'#174b56'}},
+ 'quiet-light':{base:'vs',rules:[{token:'comment',foreground:'aaaaaa'},{token:'string',foreground:'448c27'},{token:'keyword',foreground:'a626a4'},{token:'number',foreground:'986801'},{token:'type',foreground:'c18401'}],colors:{'editor.background':'#f5f5f5','editorLineNumber.foreground':'#999999','editor.selectionBackground':'#cce5ff'}},
+ 'high-contrast':{base:'hc-black',rules:[{token:'comment',foreground:'7fda7f'},{token:'string',foreground:'ffff00'},{token:'keyword',foreground:'00ffff'},{token:'number',foreground:'ff9d00'}],colors:{'editor.background':'#000000','editorLineNumber.foreground':'#ffffff','editorCursor.foreground':'#ffff00','editor.selectionBackground':'#264f78'}}
+};
+function registerWorkbenchThemes(){if(!window.monaco)return;for(const [name,def] of Object.entries(themeCatalog)){try{monaco.editor.defineTheme('vscode-'+name,{base:def.base,inherit:true,rules:def.rules||[],colors:def.colors||{}})}catch(e){console.warn(e)}}}
+function applyTheme(name){theme=themeCatalog[name]?name:'dark';document.body.dataset.theme=theme;document.body.classList.toggle('light',theme==='light'||theme==='quiet-light');if(monacoReady&&window.monaco){registerWorkbenchThemes();monaco.editor.setTheme('vscode-'+theme)}persist();if(currentView==='settings')renderSettings();notify((uiLanguage==='en'?'Color theme: ':'テーマを変更しました: ')+theme)}
+function showWelcome(){activePath='';tabs=[];hideCompletionPopup();$('#welcome').style.display='flex';renderWelcome();$('#editor').style.display='none';$('#fallbackEditor').style.display='none';if(editor)editor.setModel(null);if(editorSecondary)editorSecondary.setModel(null);$('#editorWrap').classList.remove('split');splitEnabled=false;$('#editorSecondary').style.display='none';$('#breadcrumbs').textContent='Welcome';renderTabs();updateStatus();}
+function renderWelcome(){
+ const en=uiLanguage==='en',root=$('#welcomeContent');if(!root)return;root.innerHTML='';
+ const left=document.createElement('section'),right=document.createElement('section');
+ left.innerHTML=`<h1>Visual Studio Code</h1><p>${en?'Code editing. Redefined.':'コード編集を、もっと自由に。'}</p><h2>${en?'Start':'スタート'}</h2><div class="start-link" data-action="newFile">${en?'New File...':'新しいファイル...'}</div><div class="start-link" data-action="openFile">${en?'Open File...':'ファイルを開く...'}</div><div class="start-link" data-action="openFolder">${en?'Open Folder...':'フォルダーを開く...'}</div><div class="start-link" data-action="showCommands">${en?'Show All Commands':'すべてのコマンドを表示'}</div><div class="welcome-shortcuts"><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>　${en?'Show Command Palette':'コマンドパレット'}</div><div><kbd>Ctrl</kbd> + <kbd>O</kbd>　${en?'Open File':'ファイルを開く'}</div><div><kbd>Ctrl</kbd> + <kbd>S</kbd>　${en?'Save':'保存'}</div></div>`;
+ const hasFolder=!!workspaceDirectoryHandle||Object.keys(files).length>0;right.innerHTML=`<svg class="welcome-logo-large" viewBox="0 0 100 100" role="img" aria-label="Visual Studio Code"><path fill="#29b6f6" d="M74 5 32 43 12 28 1 34v32l11 6 20-15 42 38 25-10V15zM73 24v52L43 50zM12 44l9 6-9 6z"/></svg><h2 style="text-align:center">${en?'Welcome to Visual Studio Code':'Visual Studio Code へようこそ'}</h2><p style="text-align:center">${hasFolder?(en?'Your workspace is open. Choose a file from Explorer.':'ワークスペースが開いています。エクスプローラーからファイルを選択してください。'):(en?'Open a folder to start working on your project.':'フォルダーを開くと、プロジェクトの編集を開始できます。')}</p><p style="text-align:center;color:var(--muted);font-size:11px">${hasFolder?(workspaceDirectoryHandle?.name||'Workspace'):(en?'No folder is currently open.':'現在、フォルダーは開かれていません。')}</p>`;
+ root.append(left,right);
+ root.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='newFile')createFile('');if(a==='openFile')openNativeFiles();if(a==='openFolder')openNativeFolder();if(a==='showCommands')openCommandPalette()}));
+}
+function renderExplorer(){
+ $('#sideTitle').textContent=uiLanguage==='en'?'EXPLORER':'エクスプローラー';$('#sideHeadActions').innerHTML='';
+ const actions=[['＋','New File','newfile'],['▣','New Folder','newfolder'],['⟳','Refresh','refresh'],['⌄','Collapse All','collapse']];
+ actions.forEach(([ic,title,act])=>{const b=document.createElement('button');b.className='icon-btn';b.textContent=ic;b.title=title;b.onclick=()=>{if(act==='newfile')createFile('');if(act==='newfolder')createFolder('');if(act==='refresh'){renderTree();notify(uiLanguage==='en'?'Explorer refreshed':'エクスプローラーを更新しました')}if(act==='collapse'){collapsed=new Set(Object.keys(files).flatMap(p=>{const a=p.split('/');return a.slice(0,-1).map((_,i)=>a.slice(0,i+1).join('/'))}));renderTree()}};$('#sideHeadActions').appendChild(b)});
+ renderTree();
+}
+function renderTree(){
+ if(currentView!=='explorer')return;const el=$('#sideContent');el.innerHTML='';const entries=Object.keys(files).filter(p=>typeof files[p]==='string');
+ if(!entries.length){const empty=document.createElement('div');empty.className='explorer-empty';empty.innerHTML=`<strong>${workspaceDirectoryHandle?(workspaceDirectoryHandle.name||'EXPLORER'):(uiLanguage==='en'?'NO FOLDER OPENED':'フォルダーが開かれていません')}</strong><div>${workspaceDirectoryHandle?(uiLanguage==='en'?'This folder has no supported text files.':'このフォルダーに対応するテキストファイルはありません。'):(uiLanguage==='en'?'You have not yet opened a folder.':'まだフォルダーを開いていません。')}</div><button id="emptyOpenFolder">${uiLanguage==='en'?'Open Folder':'フォルダーを開く'}</button><button id="emptyOpenFile">${uiLanguage==='en'?'Open File':'ファイルを開く'}</button>`;el.appendChild(empty);$('#emptyOpenFolder').onclick=openNativeFolder;$('#emptyOpenFile').onclick=openNativeFiles;return;}
+ const root={name:workspaceDirectoryHandle?.name||'OPEN EDITORS',path:'',children:{}};entries.sort((a,b)=>a.localeCompare(b)).forEach(path=>{const parts=path.split('/');let node=root;parts.forEach((part,i)=>{if(!node.children[part])node.children[part]={name:part,path:parts.slice(0,i+1).join('/'),children:{},isFile:i===parts.length-1};node=node.children[part]})});
+ const rootrow=document.createElement('div');rootrow.className='section-label';rootrow.innerHTML='<span class="chev">⌄</span><span></span>';rootrow.children[1].textContent=root.name;el.appendChild(rootrow);
+ function walk(node,depth){Object.values(node.children).forEach(child=>{const row=document.createElement('div');row.className='tree-row'+(child.path===activePath?' selected':'');row.style.paddingLeft=(9+depth*14)+'px';const hasKids=!child.isFile&&Object.keys(child.children).length>0;row.innerHTML=`<span class="twisty">${child.isFile?'':(collapsed.has(child.path)?'›':'⌄')}</span><span class="fileico">${child.isFile?fileIcon(child.name):(collapsed.has(child.path)?'▸':'▾')}</span><span class="filename"></span><span class="inline-actions"><button title="New File">＋</button></span>`;row.querySelector('.filename').textContent=child.name;row.addEventListener('click',()=>{if(child.isFile)openPath(child.path);else{collapsed.has(child.path)?collapsed.delete(child.path):collapsed.add(child.path);renderTree()}});row.addEventListener('contextmenu',e=>{e.preventDefault();showFileContext(e.clientX,e.clientY,child.path,child.isFile)});row.querySelector('.inline-actions button').addEventListener('click',e=>{e.stopPropagation();createFile(child.isFile?child.path.substring(0,child.path.lastIndexOf('/')):child.path)});el.appendChild(row);if(hasKids&&!collapsed.has(child.path))walk(child,depth+1)})}walk(root,0);
+}
+function renderTabs(){const el=$('#tabs');el.innerHTML='';tabs.forEach(path=>{const t=document.createElement('div');t.className='tab'+(path===activePath?' active':'');t.title=path;t.innerHTML=`<span>${fileIcon(path)}</span><span class="tab-name"></span><span class="dirty" style="display:${dirty.has(path)?'block':'none'}"></span><button class="close" type="button" title="Close Editor" aria-label="Close Editor">×</button>`;t.querySelector('.tab-name').textContent=path.split('/').pop();t.addEventListener('click',e=>{if(e.target.closest('.close')){e.stopPropagation();closeTab(path)}else openPath(path)});t.addEventListener('auxclick',e=>{if(e.button===1)closeTab(path)});el.appendChild(t)});}
+function closeTab(path){if(dirty.has(path)){const ok=confirm(`${path} に未保存の変更があります。タブを閉じますか？\n（ワークスペース内の編集内容は保持されます）`);if(!ok)return;}tabs=tabs.filter(p=>p!==path);if(activePath===path){const next=tabs[tabs.length-1];if(next)openPath(next);else showWelcome()}renderTabs();if(currentView==='explorer')renderTree();persist();}
+function completionSuggestionsAtCursor(){
+ if(!activePath)return [];let value='',offset=0;
+ if(monacoReady&&editor&&editor.getModel()){const model=editor.getModel(),pos=editor.getPosition();if(!pos)return [];value=model.getValue();offset=model.getOffsetAt(pos)}else{const ta=$('#fallbackEditor');value=ta.value;offset=ta.selectionStart}
+ const before=value.slice(0,offset),linePrefix=before.slice(before.lastIndexOf('\n')+1),trim=linePrefix.trimStart();
+ if(language(activePath)!=='html'){
+  const token=trim.match(/([\w$]+)$/)?.[1]||'';if(token.length<2)return [];
+  const lang=language(activePath);
+  const snippets=lang==='javascript'?[['clg','console.log($1);','console.log snippet'],['fn','function $1() {\n\t$0\n}','Function template'],['console','console.log($1);','Console output']]:lang==='css'?[['flexc','display: flex;\n  justify-content: center;\n  align-items: center;','Flexbox snippet']]:[];
+  const out=snippets.filter(x=>x[0].startsWith(token)).map(x=>({label:x[0],insert:x[1],replaceToken:token,detail:x[2],icon:'ƒ'}));
+  const seen=new Set(out.map(x=>x.label.toLowerCase()));
+  for(const source of [value,...Object.entries(files).filter(([p])=>p!==activePath).map(([,v])=>String(v))]){for(const m of String(source).matchAll(/[A-Za-z_$][\w$]{2,}/g)){const word=m[0];if(word.toLowerCase().startsWith(token.toLowerCase())&&word!==token&&!seen.has(word.toLowerCase())){seen.add(word.toLowerCase());out.push({label:word,insert:word,replaceToken:token,detail:'Workspace symbol',icon:'T'});if(out.length>=18)break;}}if(out.length>=18)break;}
+  return out.slice(0,18);
+ }
+ const close=linePrefix.match(/<\/([a-zA-Z][\w:-]*)?$/);
+ if(close){const typed=close[1]||'',scan=before.slice(0,before.lastIndexOf('</')),tags=getUnclosedHtmlTags(scan);const unique=[...new Set(tags.slice().reverse())].filter(t=>t.toLowerCase().startsWith(typed.toLowerCase()));return unique.map(t=>({label:`</${t}>`,insert:`${t.slice(typed.length)}>`,detail:'HTML 閉じタグを補完',icon:'</>'}));}
+ const starter=linePrefix.match(/(?:^|\s)(!|html:5)$/);if(starter){const token=starter[1];return [{label:'HTML5 document',insert:htmlStarterSnippet(),replaceToken:token,detail:'HTML5 基本構造を挿入',icon:'HTML'}]}
+ const opening=linePrefix.match(/<([a-zA-Z][\w:-]*)?$/);if(opening){const typed=opening[1]||'',tags=['html','head','title','meta','link','main','header','nav','section','article','footer','div','span','p','h1','h2','h3','a','button','input','form','label','ul','ol','li','table','tr','td','script','style','strong','em','img','br'];return tags.filter(t=>t.startsWith(typed.toLowerCase())).slice(0,18).map(t=>({label:`<${t}>`,insert:`${t}>`,replaceToken:typed,detail:'HTML element',icon:'<'+'>'}));}
+ return [];
+}
+function refreshCompletionPopup(){const list=completionSuggestionsAtCursor();completionCandidates=list;if(!list.length){hideCompletionPopup();return}completionIndex=0;renderCompletionPopup();}
+function renderCompletionPopup(){const pop=$('#completionPopup');if(!pop||!completionCandidates.length){hideCompletionPopup();return;}pop.innerHTML='';completionCandidates.slice(0,24).forEach((it,i)=>{const row=document.createElement('div');row.className='completion-item'+(i===completionIndex?' selected':'');row.setAttribute('role','option');row.setAttribute('aria-selected',i===completionIndex?'true':'false');row.innerHTML='<span class="completion-icon"></span><span class="completion-label"></span><span class="completion-detail"></span>';row.children[0].textContent=it.icon||'T';row.children[1].textContent=it.label;row.children[2].textContent=it.detail||'';row.addEventListener('mousedown',e=>e.preventDefault());row.addEventListener('click',()=>acceptCompletion(i));pop.appendChild(row)});
+ const wrap=$('#editorWrap'),rect=wrap.getBoundingClientRect();let x=72,y=30,anchorHeight=18;
+ if(monacoReady&&editor){const pos=editor.getPosition(),coords=pos&&editor.getScrolledVisiblePosition(pos),er=editor.getDomNode()?.getBoundingClientRect();if(coords&&er){x=er.left-rect.left+coords.left;y=er.top-rect.top+coords.top+coords.height+3;anchorHeight=coords.height}}
+ else{const ta=$('#fallbackEditor'),before=ta.value.slice(0,ta.selectionStart),line=before.split('\n').length,last=before.slice(before.lastIndexOf('\n')+1);x=62+Math.min(560,last.length*7.8);y=10+(line-1)*20+20;anchorHeight=20}
+ const w=Math.min(460,rect.width-16);pop.style.width=Math.max(300,w)+'px';pop.style.left=Math.max(8,Math.min(x,rect.width-w-8))+'px';const measured=Math.min(280,Math.max(80,completionCandidates.length*36+10));let top=y;if(top+measured>rect.height-8)top=Math.max(8,y-anchorHeight-measured-6);pop.style.top=Math.max(8,top)+'px';pop.classList.add('show');$('#editorWrap').classList.add('has-custom-completion');
+}
+function hideCompletionPopup(){const pop=$('#completionPopup');if(pop)pop.classList.remove('show');$('#editorWrap')?.classList.remove('has-custom-completion');completionCandidates=[];completionIndex=0;}
+function acceptCompletion(index=0){const item=completionCandidates[index];if(!item)return;
+ if(monacoReady&&editor&&editor.getModel()){const model=editor.getModel(),pos=editor.getPosition();if(!pos)return;const startCol=pos.column-(item.replaceToken||'').length;const range=new monaco.Range(pos.lineNumber,startCol,pos.lineNumber,pos.column);editor.executeEdits('local-completion',[{range,text:item.insert}]);const p=model.getPositionAt(model.getOffsetAt({lineNumber:pos.lineNumber,column:startCol})+item.insert.length);editor.setPosition(p);editor.focus();}
+ else{const ta=$('#fallbackEditor'),a=ta.selectionStart,b=ta.selectionEnd,start=a-(item.replaceToken||'').length;ta.setRangeText(item.insert,start,b,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();}
+ hideCompletionPopup();
+}
+function handleCompletionKey(e){if(!completionCandidates.length)return;if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();e.stopPropagation();acceptCompletion(completionIndex);return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();completionIndex=(completionIndex+(e.key==='ArrowDown'?1:-1)+completionCandidates.length)%completionCandidates.length;renderCompletionPopup();return}if(e.key==='Escape')hideCompletionPopup();}
+function languageChoices(){return [{label:'HTML',id:'html'},{label:'CSS',id:'css'},{label:'JavaScript',id:'javascript'},{label:'TypeScript',id:'typescript'},{label:'JSON',id:'json'},{label:'Markdown',id:'markdown'},{label:'Plain Text',id:'plaintext'},{label:'Python',id:'python'},{label:'Java',id:'java'},{label:'C',id:'c'},{label:'C++',id:'cpp'},{label:'XML',id:'xml'},{label:'YAML',id:'yaml'},{label:'Shell Script',id:'shell'},{label:'SQL',id:'sql'}]}
+function chooseLanguage(id){if(!activePath){notify(uiLanguage==='en'?'Open a file first.':'先にファイルを開いてください。');return}languageOverrides.set(activePath,id);if(monacoReady&&editor?.getModel())monaco.editor.setModelLanguage(editor.getModel(),id);updateStatus();persist();notify((uiLanguage==='en'?'Language Mode: ':'言語モード: ')+id)}
+function updateDialog(){
+ const q=$('#dialogInput').value.toLowerCase();let items=[];
+ if(dialogMode==='language')items=languageChoices().filter(x=>x.label.toLowerCase().includes(q)||x.id.includes(q)).map(x=>({label:x.label,id:x.id,icon:'{}'}));
+ else if(dialogMode==='commands'||dialogMode==='quickcommand')items=commands.filter(c=>c[0].toLowerCase().includes(q)).map(c=>({label:c[0],id:c[1],icon:'⌘'}));
+ else if(dialogMode==='quickopen')items=Object.keys(files).filter(p=>p.toLowerCase().includes(q)).map(p=>({label:p,id:p,icon:fileIcon(p)}));
+ else if(dialogMode==='goto'){const max=getValue().split('\n').length;const n=Math.max(1,Math.min(max,Number(q)||1));items=[{label:`Go to Line ${n}`,id:String(n),icon:'↳'}]}
+ dialogItems=items;dialogIndex=0;const el=$('#dialogResults');el.innerHTML='';if(!items.length){el.innerHTML='<div class="dialog-empty">No matching results</div>';return}items.slice(0,80).forEach((it,i)=>{const d=document.createElement('div');d.className='dialog-result'+(i===0?' selected':'');d.innerHTML='<span></span><span></span>';d.children[0].textContent=it.icon;d.children[1].textContent=it.label;d.onclick=()=>selectDialogItem(i);el.appendChild(d)})
+}
+function selectDialogItem(i){const it=dialogItems[i];if(!it)return;$('#overlay').classList.remove('show');if(dialogMode==='language')chooseLanguage(it.id);else if(dialogMode==='commands'||dialogMode==='quickcommand')executeCommand(it.id);else if(dialogMode==='quickopen')openPath(it.id);else if(dialogMode==='goto'){const n=Number(it.id);if(editor){editor.revealLineInCenter(n);editor.setPosition({lineNumber:n,column:1});editor.focus()}}}
+function collectProblems(){
+ const result=[];
+ if(monacoReady&&window.monaco){for(const m of monaco.editor.getModelMarkers({})){const path=m.resource?.path?.replace(/^\//,'')||activePath||'(unknown)';result.push({path,line:m.startLineNumber||1,column:m.startColumn||1,message:m.message,severity:m.severity===monaco.MarkerSeverity.Error?'error':m.severity===monaco.MarkerSeverity.Warning?'warning':'info',source:m.source||'Language Service'})}return result;}
+ for(const [path,code] of Object.entries(files)){
+  if(/\.json$/i.test(path)){try{JSON.parse(code)}catch(e){result.push({path,line:1,column:1,message:'JSON構文エラー: '+e.message,severity:'error',source:'JSON'})}}
+  if(/\.(?:js|mjs|cjs)$/i.test(path)&&!/^\s*(?:import|export)\b/m.test(code)){try{new Function(code)}catch(e){const ln=Number((String(e.stack||'').match(/<anonymous>:(\d+):(\d+)/)||[])[1])||1;result.push({path,line:ln,column:1,message:e.message,severity:'error',source:'JavaScript syntax'})}}
+  if(/\.html?$/i.test(path)){const unclosed=getUnclosedHtmlTags(code);if(unclosed.length)result.push({path,line:Math.max(1,code.split('\n').length),column:1,message:'閉じられていない可能性があるタグ: '+unclosed.slice(-4).join(', '),severity:'warning',source:'HTML check'})}
+  if(/\.css$/i.test(path)){const opens=(code.match(/{/g)||[]).length,closes=(code.match(/}/g)||[]).length;if(opens!==closes)result.push({path,line:1,column:1,message:`CSSの波括弧の数が一致しません（{ ${opens} / } ${closes}）`,severity:'error',source:'CSS check'})}
+ }
+ return result;
+}
+function renderProblems(){const body=$('#panelBody');if(!body)return;body.innerHTML='';const list=collectProblems();$('#problemCount').textContent=list.length?` ${list.length}`:'';const div=document.createElement('div');div.className='problems-list';if(!list.length){div.innerHTML='<div style="color:#888;padding:8px">No problems have been detected in the open workspace.</div>';body.appendChild(div);return;}
+ list.forEach(x=>{const d=document.createElement('div');d.className='problem-row';const icon=document.createElement('span');icon.className=x.severity==='error'?'problem-error':x.severity==='warning'?'problem-warning':'';icon.textContent=x.severity==='error'?'●':x.severity==='warning'?'▲':'ⓘ';const msg=document.createElement('span');msg.className='problem-message';msg.textContent=x.message;const meta=document.createElement('span');meta.style.cssText='color:#888;margin-left:auto;white-space:nowrap;font-size:11px';meta.textContent=`${x.path} (${x.line}, ${x.column})`;d.append(icon,msg,meta);d.title=x.message;d.onclick=()=>{openPath(x.path);if(editor&&x.line){editor.revealLineInCenter(x.line);editor.setPosition({lineNumber:x.line,column:x.column||1});editor.focus()}};div.appendChild(d)});body.appendChild(div);
+}
+function updateStatus(){const path=activePath;let line=1,col=1,lang=path?language(path).toUpperCase():' ';if(editor&&monacoReady&&editor.getPosition()){line=editor.getPosition().lineNumber;col=editor.getPosition().column}else if(!monacoReady&&path){const v=$('#fallbackEditor').value,pos=$('#fallbackEditor').selectionStart;const before=v.slice(0,pos).split('\n');line=before.length;col=before[before.length-1].length+1}$('#statusLn').textContent=`Ln ${line}, Col ${col}`;$('#statusSpaces').textContent=`Spaces: ${tabSize}`;$('#statusLang').textContent=lang||'Plain Text';const problems=collectProblems();const errors=problems.filter(x=>x.severity==='error').length,warnings=problems.filter(x=>x.severity==='warning').length;$('#statusProblems').innerHTML=`ⓧ ${errors} <span>⚠ ${warnings}</span>`;}
+function openNativeFiles(){
+ if(window.showOpenFilePicker){(async()=>{try{const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Code and text files',accept:{'text/plain':['.html','.htm','.css','.scss','.less','.js','.mjs','.cjs','.ts','.tsx','.jsx','.json','.jsonc','.md','.txt','.py','.java','.kt','.c','.h','.cpp','.hpp','.go','.rs','.php','.rb','.swift','.dart','.xml','.svg','.yml','.yaml','.toml','.ini','.sh','.sql']}}]});let first='';const opened=[];for(const handle of handles){const file=await handle.getFile();if(file.size>16*1024*1024)continue;const path=file.name;files[path]=await file.text();fsFileHandles.set(path,handle);if(!first)first=path;opened.push(path)}if(first){tabs=[];opened.forEach(p=>{if(!tabs.includes(p))tabs.push(p)});openPath(first);renderTabs();renderTree();await persist();notify(`${opened.length} 個のファイルを開きました`)} }catch(e){if(e?.name!=='AbortError')notify('ファイルを開けませんでした: '+e.message)}})();return;}
+ $('#fileInput').click();
+}
+async function openNativeFolder(){
+ if(window.showDirectoryPicker){try{const root=await window.showDirectoryPicker({mode:'readwrite'});workspaceDirectoryHandle=root;fsFileHandles.clear();if(editor)editor.setModel(null);if(editorSecondary)editorSecondary.setModel(null);models.forEach(m=>m.dispose());models.clear();languageOverrides.clear();files={};tabs=[];activePath='';
+ const allowed=/\.(html?|css|scss|less|js|mjs|cjs|ts|tsx|jsx|vue|svelte|astro|json|jsonc|md|markdown|txt|py|java|kt|c|h|cpp|hpp|go|rs|php|rb|swift|dart|xml|svg|yml|yaml|toml|ini|sh|sql|gitignore|log|env|editorconfig)$/i;
+ const skip=new Set(['.git','node_modules','dist','build','.cache','.next','vendor']);
+ const walk=async(dir,prefix='')=>{for await(const [name,entry] of dir.entries()){if(name==='.DS_Store')continue;if(skip.has(name))continue;const rel=prefix?prefix+'/'+name:name;if(entry.kind==='directory'){await walk(entry,rel)}else if(entry.kind==='file'&&(allowed.test(name)||/^\.env(?:\.|$)/i.test(name)||name==='.gitignore'||name==='.editorconfig')){const f=await entry.getFile();if(f.size>8*1024*1024)continue;files[rel]=await f.text();fsFileHandles.set(rel,entry)}}};
+ await walk(root);const first=Object.keys(files).sort().find(p=>/\.(html?|css|js|ts|json|md)$/i.test(p))||Object.keys(files)[0]||'';if(first)openPath(first);else showWelcome();renderTree();await persist();notify(`${root.name} を開きました · PC上のファイルに接続しました`);return;
+ }catch(e){if(e?.name==='AbortError')return;console.warn(e);notify('フォルダーを開けませんでした。アクセス許可を確認してください。')}}
+ $('#folderInput').click();
+}
+async function saveFile(path=activePath,saveAs=false){
+ if(!path){if(window.showSaveFilePicker){try{const handle=await window.showSaveFilePicker({suggestedName:'untitled.html'});const value='';await writeHandle(handle,value);const newPath=handle.name||'untitled.html';files[newPath]=value;fsFileHandles.set(newPath,handle);openPath(newPath);dirty.delete(newPath);await persist();notify(`${newPath} を作成しました`)}catch(e){if(e?.name!=='AbortError')notify('保存できませんでした: '+e.message)}return;}const name=prompt(uiLanguage==='en'?'New file name':'新しいファイル名','untitled.html');if(!name)return;path=name.trim();files[path]='';openPath(path)}
+ let value=getValue(path);if(path===activePath)files[path]=value;
+ try{
+  if(saveAs){if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop(),types:[{description:'Source files',accept:{'text/plain':['.txt','.html','.htm','.css','.js','.json','.md','.py','.ts','.xml','.yml','.yaml']}}]});await writeHandle(handle,value);const newPath=handle.name||path;fsFileHandles.delete(path);fsFileHandles.set(newPath,handle);if(newPath!==path){files[newPath]=value;delete files[path];tabs=tabs.map(x=>x===path?newPath:x);if(activePath===path)activePath=newPath;const old=models.get(path);if(old){models.delete(path);old.dispose()}if(monacoReady&&activePath===newPath){const m=modelFor(newPath);editor.setModel(m)}}path=newPath;renderTabs();renderTree();}
+   else{downloadFile(path);return;}}
+  else{let ok=await writeWorkspacePath(path,value);if(!ok){if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop(),types:[{description:'Source files',accept:{'text/plain':['.txt','.html','.htm','.css','.js','.json','.md','.py','.ts','.xml','.yml','.yaml']}}]});await writeHandle(handle,value);fsFileHandles.set(path,handle);ok=true;}else{downloadFile(path);return;}}}
+  dirty.delete(path);renderTabs();await persist();notify(`${path} — PC上のファイルに保存しました`);
+ }catch(e){if(e?.name==='AbortError')return;console.error(e);notify('保存できませんでした: '+e.message)}
+}
+function renderTabsAndEditor(){renderTabs();if(tabs.length===0)showWelcome()}
+function applyUiLanguage(){const en=uiLanguage==='en';document.documentElement.lang=uiLanguage;$('#commandCenter').placeholder=en?'Search files and commands':'ファイルとコマンドを検索';const menuJa=['ファイル','編集','選択','表示','移動','実行','ターミナル','ヘルプ'],menuEn=['File','Edit','Selection','View','Go','Run','Terminal','Help'];$$('#menubar button').forEach((b,i)=>b.textContent=(en?menuEn:menuJa)[i]||b.textContent);const panelJa=['ターミナル','問題','出力','デバッグ コンソール','プレビュー'],panelEn=['TERMINAL','PROBLEMS','OUTPUT','DEBUG CONSOLE','PREVIEW'];$$('.panel-tab').forEach((b,i)=>{const count=i===1?($('#problemCount')?.textContent||''):'';b.innerHTML=(en?panelEn:panelJa)[i]+(i===1?'<span id="problemCount"></span>':'');if(i===1)$('#problemCount').textContent=count;});$('#runBtn').textContent=en?'▷ Run':'▷ 実行';$('#statusEncoding').textContent='UTF-8';if(!activePath&&$('#welcome').style.display!=='none')renderWelcome();if(currentView==='explorer')renderExplorer();}
+
+
+/* ------------------------------------------------------------------
+   Python runtime + disk-save reliability patch.
+   Deliberately limited to Python execution and Ctrl+S / Save As.
+   ------------------------------------------------------------------ */
+let pythonPendingPackage = '';
+
+// A fresh save operation requests permission only from a real user action.
+// Background auto-save checks existing permission without opening prompts.
+async function ensureHandlePermission(handle, requestFromGesture=false){
+ if(!handle)return false;
+ if(!handle.queryPermission&&!handle.requestPermission)return true;
+ if(requestFromGesture&&handle.requestPermission){
+  try{
+   const requested=await handle.requestPermission({mode:'readwrite'});
+   if(requested==='granted')return true;
+  }catch(permissionError){console.warn('Write permission request did not complete:',permissionError);}
+ }
+ try{
+  const state=handle.queryPermission?await handle.queryPermission({mode:'readwrite'}):'granted';
+  return state==='granted';
+ }catch(error){return false;}
+}
+async function writeHandle(handle,value,requestFromGesture=false){
+ if(!handle||typeof handle.createWritable!=='function')throw new Error('このファイルハンドルは書き込みに対応していません');
+ if(!await ensureHandlePermission(handle,requestFromGesture))throw new Error('書き込み許可がありません。もう一度保存して許可してください。');
+ const writable=await handle.createWritable();
+ try{await writable.write(String(value??''));await writable.close();}
+ catch(error){try{await writable.abort()}catch(_){}throw error;}
+}
+async function writeWorkspacePath(path,value,requestFromGesture=false){
+ const direct=fsFileHandles.get(path);
+ if(direct){await writeHandle(direct,value,requestFromGesture);return true;}
+ if(workspaceDirectoryHandle){
+  const state=await ensureHandlePermission(workspaceDirectoryHandle,requestFromGesture);
+  if(!state)throw new Error('フォルダーへの書き込み許可がありません');
+  const handle=await getDirectoryFileHandle(workspaceDirectoryHandle,path,true);
+  await writeHandle(handle,value,false);
+  fsFileHandles.set(path,handle);
+  return true;
+ }
+ return false;
+}
+function downloadTextFile(path,value){
+ const blob=new Blob([String(value??'')],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(String(path||'untitled.txt').split('/').pop()||'untitled.txt');
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1800);
+}
+function rekeyAfterSaveAs(oldPath,newPath,value,handle){
+ if(!newPath)newPath=oldPath;
+ if(newPath!==oldPath){
+  if(files[newPath]!==undefined&&!confirm(`${newPath} は既に開いています。保存先の表示名を置き換えますか？`))return oldPath;
+  files[newPath]=value;delete files[oldPath];
+  tabs=tabs.map(path=>path===oldPath?newPath:path);
+  if(activePath===oldPath)activePath=newPath;
+  dirty.delete(oldPath);
+  const oldModel=models.get(oldPath);
+  if(oldModel){models.delete(oldPath);oldModel.dispose();}
+  if(monacoReady&&activePath===newPath){const model=modelFor(newPath);editor?.setModel(model);editorSecondary?.setModel(model);}
+  if(fsFileHandles.has(oldPath))fsFileHandles.delete(oldPath);
+ }
+ fsFileHandles.set(newPath,handle);
+ renderTabs();renderTree();
+ if(activePath===newPath){$('#breadcrumbs').textContent=newPath.split('/').join('  ›  ');updateRunActionButton();updateStatus();}
+ return newPath;
+}
+async function saveFile(path=activePath,saveAs=false){
+ if(!path){notify(uiLanguage==='en'?'Open or create a file before saving.':'保存するファイルを開くか、新規作成してください。');return;}
+ const value=path===activePath?getValue(path):String(files[path]??'');
+ files[path]=value;
+ let savedToDisk=false,saveLabel='';
+ try{
+  if(saveAs){
+   if(window.showSaveFilePicker){
+    const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop()||'untitled.py',types:[{description:'Source files',accept:{'text/plain':['.py','.txt','.html','.htm','.css','.js','.json','.md','.ts','.xml','.yml','.yaml']}}]});
+    await writeHandle(handle,value,false);
+    const newPath=rekeyAfterSaveAs(path,handle.name||path,value,handle);
+    savedToDisk=true;saveLabel=`${newPath} を保存しました`;
+   }else{
+    downloadTextFile(path,value);savedToDisk=true;saveLabel=`${path} のダウンロードを開始しました`;
+   }
+  }else{
+   try{savedToDisk=await writeWorkspacePath(path,value,true);}
+   catch(diskError){
+    console.warn('Direct file write failed; trying Save As fallback:',diskError);
+    // Permission may have expired after the file/folder was opened. Try a new
+    // browser file picker before falling back to an ordinary download.
+    if(window.showSaveFilePicker){
+     try{
+      const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop()||'untitled.py',types:[{description:'Source files',accept:{'text/plain':['.py','.txt','.html','.htm','.css','.js','.json','.md','.ts','.xml','.yml','.yaml']}}]});
+      await writeHandle(handle,value,false);
+      fsFileHandles.set(path,handle);savedToDisk=true;
+     }catch(pickerError){if(pickerError?.name==='AbortError')return;console.warn('Save picker fallback failed:',pickerError);}
+    }
+   }
+   if(!savedToDisk&&window.showSaveFilePicker){
+    try{
+     const handle=await window.showSaveFilePicker({suggestedName:path.split('/').pop()||'untitled.py',types:[{description:'Source files',accept:{'text/plain':['.py','.txt','.html','.htm','.css','.js','.json','.md','.ts','.xml','.yml','.yaml']}}]});
+     await writeHandle(handle,value,false);fsFileHandles.set(path,handle);savedToDisk=true;
+    }catch(pickerError){if(pickerError?.name==='AbortError')return;console.warn('Save picker failed:',pickerError);}
+   }
+   if(!savedToDisk){downloadTextFile(path,value);savedToDisk=true;saveLabel=`${path} のダウンロードを開始しました`;
+   }else saveLabel=`${path} をPC上のファイルに保存しました`;
+  }
+  dirty.delete(path);renderTabs();
+  // Disk save success must not be reported as a disk failure if browser backup
+  // storage is unavailable. persist() already handles its own fallback errors.
+  try{await persist()}catch(backupError){console.warn('Browser backup could not be updated:',backupError);}
+  if(!saveLabel)saveLabel=`${path} を保存しました`;
+  notify(saveLabel);
+ }catch(error){
+  if(error?.name==='AbortError')return;
+  console.error('Save failed:',error);
+  // Keep the edited contents marked dirty so the user does not lose work.
+  dirty.add(path);renderTabs();
+  notify(`保存できませんでした: ${error?.message||error}。もう一度 Ctrl+S を押すか、Save As を使ってください。`);
+ }
+}
+async function saveAll(){
+ let saved=0,failed=[];
+ for(const path of [...tabs]){
+  if(!dirty.has(path))continue;
+  try{
+   const value=path===activePath?getValue(path):String(files[path]??'');
+   const ok=await writeWorkspacePath(path,value,false);
+   if(ok){dirty.delete(path);saved++;}
+   else failed.push(path);
+  }catch(error){failed.push(path);console.warn('Save All failed for',path,error);}
+ }
+ renderTabs();try{await persist()}catch(_){}
+ if(failed.length)notify(`保存済み ${saved} 件 / 未保存 ${failed.length} 件。未保存ファイルは Ctrl+S で個別に保存してください。`);
+ else notify(`${saved} 件のファイルを保存しました`);
+}
+
+// Python is executed in a dedicated Web Worker. This keeps time.sleep() and
+// CPU work from freezing the editor UI; Stop terminates that worker safely.
+function createPythonWorker(){
+ if(pythonWorker)return pythonWorker;
+ const workerMain=function(){
+  importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+  let runtimePromise=null,py=null;
+  const send=(type,extra={})=>postMessage({type,...extra});
+  async function runtime(){
+   if(!runtimePromise){
+    runtimePromise=(async()=>{
+     send('status',{text:'Downloading Python runtime… (first run may take a while)'});
+     py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/',stdout:text=>send('stdout',{text}),stderr:text=>send('stderr',{text})});
+     send('ready',{version:py.version});return py;
+    })();
+   }
+   return runtimePromise;
+  }
+  async function installPackage(p,name){
+   const aliases={'pygame':'pygame-ce','pillow':'Pillow'};name=aliases[name.toLowerCase()]||name;
+   send('status',{text:`Installing ${name}…`});
+   try{await p.loadPackage(name);}
+   catch(packageError){
+    await p.loadPackage('micropip');
+    const micropip=p.pyimport('micropip');
+    try{await micropip.install(name);}
+    finally{micropip.destroy();}
+   }
+   send('installed',{package:name});
+  }
+  self.onmessage=async(event)=>{
+   const msg=event.data||{};
+   try{
+    const p=await runtime();
+    if(msg.type==='run'){
+     send('status',{text:`Running ${msg.filename||'Python file'}…`});
+     try{await p.loadPackagesFromImports(msg.code);}catch(packageScanError){send('info',{text:'Import scan notice: '+String(packageScanError)});}
+     p.globals.set('__name__','__main__');p.globals.set('__file__',msg.filename||'main.py');
+     const result=await p.runPythonAsync(msg.code);
+     if(result!==undefined&&result!==null)send('result',{text:String(result)});
+     send('done',{filename:msg.filename||'Python file'});
+    }else if(msg.type==='install'){
+     const name=String(msg.package||'').trim();
+     if(!name)throw new Error('Package name is empty');
+     if(['tkinter','tk'].includes(name.toLowerCase()))throw new Error('tkinter cannot create native desktop windows inside a browser. Use the Linux Mint Python installation for tkinter.');
+     await installPackage(p,name);
+    }
+   }catch(error){send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''});}
+  };
+  runtime().catch(error=>send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''}));
+ };
+ const blob=new Blob([`(${workerMain.toString()})()`],{type:'text/javascript'});
+ pythonWorkerUrl=URL.createObjectURL(blob);pythonWorker=new Worker(pythonWorkerUrl);
+ pythonWorker.onmessage=event=>handlePythonWorkerMessage(event.data||{});
+ pythonWorker.onerror=event=>{pushPythonOutput('error',event.message||'Python worker error');pythonRunning=false;setPythonStatus('Runtime error');syncPythonControls();};
+ return pythonWorker;
+}
+function buildPygameFrame(){
+ if(pythonGameFrame)return pythonGameFrame;
+ const frame=document.createElement('iframe');frame.className='python-game-frame';frame.setAttribute('title','Python pygame-ce output');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:#101216;color:#cbd5e1;font:12px system-ui;overflow:hidden}body{display:flex;flex-direction:column}#gameStatus{padding:6px 9px;color:#9cdcfe;background:#20242a;flex:none;min-height:17px}#canvas{display:block;width:min(100%,800px);height:auto;max-height:calc(100% - 30px);aspect-ratio:4/3;margin:auto;outline:none;background:#111}</style></head><body><div id="gameStatus">pygame-ce runtime loads when you run a Python file using pygame.</div><canvas id="canvas" width="640" height="480" tabindex="0"></canvas><script>
+const send=(type,extra={})=>parent.postMessage({channel:'vscode-pygame',type,...extra},'*');let py=null,busy=false;
+async function ensure(){
+ if(py)return py;
+ const status=document.getElementById('gameStatus');status.textContent='Loading Pyodide and pygame-ce…';
+ const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';
+ await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(new Error('Python runtime download failed. Check the internet connection.'));document.head.appendChild(script)});
+ py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/',stdout:text=>send('stdout',{text}),stderr:text=>send('stderr',{text})});
+ if(py._api)py._api._skip_unwind_fatal_error=true;
+ if(!py.canvas||!py.canvas.setCanvas2D)throw new Error('This Pyodide build does not expose the SDL canvas adapter.');
+ py.canvas.setCanvas2D(document.getElementById('canvas'));
+ status.textContent='Loading pygame-ce package…';await py.loadPackage('pygame-ce');
+ status.textContent='pygame-ce ready · Click the game surface to use the keyboard';send('ready',{version:py.version});send('pygame-ready',{});return py;
+}
+window.addEventListener('message',async event=>{
+ const msg=event.data||{};if(msg.channel!=='vscode-pygame')return;
+ if(msg.type==='run'){
+  if(busy)return;busy=true;
+  try{const runtime=await ensure();document.getElementById('gameStatus').textContent='Running pygame-ce · Click the game surface for keyboard input';const result=await runtime.runPythonAsync(msg.code);if(result!==undefined&&result!==null)send('result',{text:String(result)});send('done',{});document.getElementById('gameStatus').textContent='Program finished · Run again to restart';}
+  catch(error){send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''});document.getElementById('gameStatus').textContent='Pygame execution error';}
+  finally{busy=false;}
+ }else if(msg.type==='install'){
+  try{await ensure();send('installed',{package:'pygame-ce'});document.getElementById('gameStatus').textContent='pygame-ce is ready';}
+  catch(error){send('error',{text:String(error),stack:error&&error.stack?String(error.stack):''});}
+ }
+});
+send('frame-ready',{});
+<\/script></body></html>`;
+ pythonGameFrame=frame;return frame;
+}
+function handlePythonWorkerMessage(msg){
+ if(msg.type==='status')setPythonStatus(msg.text||'Working…');
+ else if(msg.type==='ready'){setPythonStatus(`Python ${msg.version||''} · Pyodide ${PYODIDE_VERSION} ready`);pushPythonOutput('success',`Python runtime ready · Pyodide ${PYODIDE_VERSION}`);}
+ else if(msg.type==='stdout')pushPythonOutput('stdout',msg.text);
+ else if(msg.type==='stderr')pushPythonOutput('stderr',msg.text);
+ else if(msg.type==='info')pushPythonOutput('info',msg.text);
+ else if(msg.type==='result')pushPythonOutput('success',msg.text);
+ else if(msg.type==='done'){pythonRunning=false;setPythonStatus(`Finished · ${msg.filename||pythonCurrentFile}`);pushPythonOutput('success','Process finished with exit code 0.');syncPythonControls();}
+ else if(msg.type==='installed'){pythonRunning=false;setPythonStatus(`Package ready: ${msg.package}`);pushPythonOutput('success',`Package installed: ${msg.package}`);syncPythonControls();}
+ else if(msg.type==='error'){pythonRunning=false;setPythonStatus('Execution error');pushPythonOutput('error',msg.text||'Python error');if(msg.stack)pushPythonOutput('stderr',msg.stack);syncPythonControls();}
+}
+function renderPythonPanel(){
+ const host=$('#pythonPanelBody');if(!host)return;
+ if(!pythonPanelInitialized){
+  host.innerHTML=`<div class="python-toolbar"><span class="python-runtime-state" id="pythonRuntimeState">Python runtime: not loaded</span><button class="primary" id="pythonRunButton" title="Run active Python file (F5)">▶ Run Python</button><button id="pythonRunNativeButton" title="Run with the Linux Mint Python interpreter">Run with Linux Python</button><button class="stop" id="pythonStopButton" disabled>■ Stop</button><button id="pythonRestartButton" title="Restart the browser Python runtime">↻ Restart</button><button id="pythonClearButton">Clear Output</button><button id="pythonPygameSampleButton">Pygame Sample</button><button id="pythonTkinterSampleButton">Tkinter Sample</button></div><div class="python-bridge-bar"><span class="bridge-title">Linux Python / Tkinter</span><label for="pythonBridgePort">Port</label><input id="pythonBridgePort" type="number" min="1024" max="65535" value="8765" style="max-width:76px;min-width:68px;flex:0 0 76px"><input id="pythonBridgeToken" type="password" placeholder="Paste bridge token from terminal" autocomplete="off" spellcheck="false"><button class="primary" id="pythonBridgeConnect">Connect</button><button id="pythonBridgeDisconnect" title="Disconnect local bridge">Disconnect</button><span class="python-bridge-state warning" id="pythonBridgeState">Not connected · Start the local bridge first</span></div><div class="python-bridge-help">Tkinter needs the real Linux desktop Python. Run <code>python3 vscode_python_bridge.py</code> in a terminal, then paste its token above. The bridge only listens on this PC (127.0.0.1).</div><div class="python-workarea"><div class="python-console" id="pythonConsole" role="log" aria-live="polite"></div><div class="python-game-host" id="pythonGameHost"></div></div><div class="python-package-row"><input id="pythonPackageInput" type="text" placeholder="Install browser package (e.g. numpy, requests, pygame-ce)" autocomplete="off"><button id="pythonInstallButton">Install Package</button></div><div class="python-package-shortcuts"><span class="python-shortcut-label">Quick install:</span><button type="button" data-python-package="numpy">NumPy</button><button type="button" data-python-package="pandas">pandas</button><button type="button" data-python-package="matplotlib">Matplotlib</button><button type="button" data-python-package="requests">requests</button><button type="button" data-python-package="pygame-ce">pygame-ce</button></div><div class="python-footnote">Browser Python · Pyodide ${PYODIDE_VERSION}. Standard library includes time, math, random, datetime, json, pathlib and more. Compatible packages run in the browser. For native Tkinter windows and Linux-installed modules, connect the local Python bridge. The bridge launches your system Python in a temporary copy of currently open text files.</div>`;
+  $('#pythonRunButton').onclick=runPythonFile;$('#pythonRunNativeButton').onclick=runNativePythonFile;$('#pythonStopButton').onclick=stopPythonRun;
+  $('#pythonClearButton').onclick=()=>{pythonOutputLines=[];const c=$('#pythonConsole');if(c)c.innerHTML='';};
+  $('#pythonRestartButton').onclick=restartPythonRuntime;
+  $('#pythonPygameSampleButton').onclick=insertPythonPygameTemplate;
+  $('#pythonTkinterSampleButton').onclick=insertPythonTkinterTemplate;
+  $('#pythonBridgeConnect').onclick=connectPythonBridge;$('#pythonBridgeDisconnect').onclick=disconnectPythonBridge;
+  $('#pythonBridgeToken').addEventListener('keydown',event=>{if(event.key==='Enter')connectPythonBridge();});
+  const pkg=$('#pythonPackageInput');$('#pythonInstallButton').onclick=installPythonPackage;
+  pkg.addEventListener('keydown',event=>{if(event.key==='Enter')installPythonPackage();});
+  $$('.python-package-shortcuts [data-python-package]').forEach(button=>button.addEventListener('click',()=>{pkg.value=button.dataset.pythonPackage;installPythonPackage();}));
+  pythonPanelInitialized=true;
+ }
+ updatePythonBridgeUI();
+ const consoleEl=$('#pythonConsole');
+ if(consoleEl&&consoleEl.childElementCount!==pythonOutputLines.length){consoleEl.innerHTML='';pythonOutputLines.forEach(item=>{const row=document.createElement('div');row.className='python-output-line '+item.kind;row.textContent=item.text;consoleEl.appendChild(row);});consoleEl.scrollTop=consoleEl.scrollHeight;}
+ if($('#pythonRuntimeState')&&!pythonRunning&&pythonCurrentFile)setPythonStatus(`Ready · ${pythonCurrentFile}`);
+ syncPythonControls();
+}
+function runPythonFile(){
+ const path=activePath;
+ if(!path||(!/\.py$/i.test(path)&&language(path)!=='python')){notify('Pythonファイル（.py）を開いてから実行してください。');return;}
+ const code=String(getValue(path));pythonCurrentFile=path;pythonOutputLines=[];pythonRunning=true;pythonRuntimeMode='worker';
+ showPanel('python');panelHeight=Math.max(panelHeight,300);$('#panel').style.height=panelHeight+'px';renderPythonPanel();
+ pushPythonOutput('info',`▶ ${path}`);syncPythonControls();
+ if(/(^|\n)\s*(?:import\s+tkinter(?:\.|\s|$)|from\s+tkinter\b)/.test(code)){
+  $('#pythonGameHost')?.classList.remove('show');
+  if(!pythonBridgeConnected){pythonRunning=false;setPythonStatus('Tkinter requires the Linux Python bridge');pushPythonOutput('warning','This file imports tkinter. Tkinter opens real desktop windows, so it must run with Linux Mint Python rather than browser Pyodide.');pushPythonOutput('info','Start vscode_python_bridge.py in a terminal, paste its one-time token in the Linux Python / Tkinter bar, press Connect, then run this file again.');syncPythonControls();return;}
+  void startNativePythonTask(path,code);return;
+ }
+ const usesPygame=/(?:^|\n)\s*(?:import\s+pygame|from\s+pygame\b)/.test(code);
+ if(usesPygame&&/\bwhile\s+(?:True|running|run|1\s*==\s*1)\s*:/.test(code)&&!/await\s+asyncio\.sleep\s*\(/.test(code)){
+  pythonRunning=false;setPythonStatus('Pygame loop needs browser yield');
+  pushPythonOutput('error','Pygame browser games must yield to the browser event loop.');
+  pushPythonOutput('info','Use `import asyncio`, define `async def main():`, add `await asyncio.sleep(0)` once per frame inside the loop, then call `asyncio.run(main())`. The Pygame Sample button inserts a working starter pattern.');syncPythonControls();return;
+ }
+ if(usesPygame){
+  pythonRuntimeMode='pygame';const gameHost=$('#pythonGameHost');gameHost.classList.add('show');
+  const frame=buildPygameFrame();if(!frame.isConnected)gameHost.appendChild(frame);
+  pythonGameReady=false;pythonPendingGameCode=code;setPythonStatus('Starting pygame-ce runtime…');
+  if(frame.dataset.ready==='1'){pythonGameReady=true;pythonPendingGameCode=null;frame.contentWindow.postMessage({channel:'vscode-pygame',type:'run',code},'*');}
+ }else{
+  pythonRuntimeMode='worker';$('#pythonGameHost').classList.remove('show');
+  createPythonWorker().postMessage({type:'run',code,filename:path});setPythonStatus('Starting Python runtime…');
+ }
+}
+function stopPythonRun(){
+ if(!pythonRunning){setPythonStatus('Ready');return;}
+ if(pythonRuntimeMode==='native'){void stopNativePythonTask();return;}
+ if(pythonRuntimeMode==='pygame'){
+  if(pythonGameFrame){pythonGameFrame.remove();pythonGameFrame=null;}
+  pythonGameReady=false;pythonPendingGameCode=null;pythonPendingPackage='';$('#pythonGameHost')?.classList.remove('show');
+ }else if(pythonWorker){pythonWorker.terminate();pythonWorker=null;pythonWorkerReady=false;if(pythonWorkerUrl){URL.revokeObjectURL(pythonWorkerUrl);pythonWorkerUrl='';}}
+ pythonRunning=false;setPythonStatus('Stopped · Run again to restart');pushPythonOutput('info','Execution stopped.');syncPythonControls();
+}
+function restartPythonRuntime(){
+ if(pythonRuntimeMode==='native'&&pythonNativeTaskId){void stopNativePythonTask();}
+ if(pythonNativePollTimer){clearTimeout(pythonNativePollTimer);pythonNativePollTimer=null;}
+ if(pythonWorker){pythonWorker.terminate();pythonWorker=null;}
+ if(pythonWorkerUrl){URL.revokeObjectURL(pythonWorkerUrl);pythonWorkerUrl='';}
+ if(pythonGameFrame){pythonGameFrame.remove();pythonGameFrame=null;}
+ pythonGameReady=false;pythonPendingGameCode=null;pythonPendingPackage='';pythonRunning=false;pythonOutputLines=[];
+ const consoleEl=$('#pythonConsole');if(consoleEl)consoleEl.innerHTML='';$('#pythonGameHost')?.classList.remove('show');
+ setPythonStatus('Python runtime reset · It will load on the next run');pushPythonOutput('info','Python runtime restarted. Packages loaded in the previous session must be loaded again.');syncPythonControls();
+}
+async function installPythonPackage(){
+ const input=$('#pythonPackageInput'),raw=(input?.value||'').trim();if(!raw)return;
+ if(!/^[A-Za-z0-9_.-]+$/.test(raw)){pushPythonOutput('error','Package name contains unsupported characters.');return;}
+ if(['tk','tkinter'].includes(raw.toLowerCase())){pushPythonOutput('warning','tkinter is supplied by the Linux OS Python package, not PyPI/Pyodide. Connect the Linux Python bridge and check `python3 -m tkinter`. If missing, install the OS package `python3-tk` using Linux Mint Software Manager.');return;}
+ pythonCurrentFile=activePath||'(package manager)';pythonOutputLines=[];pythonRunning=true;showPanel('python');renderPythonPanel();pushPythonOutput('info',`Installing package: ${raw}`);syncPythonControls();input.value='';
+ if(['pygame','pygame-ce'].includes(raw.toLowerCase())){
+  pythonRuntimeMode='pygame';const host=$('#pythonGameHost');host.classList.add('show');const frame=buildPygameFrame();if(!frame.isConnected)host.appendChild(frame);
+  pythonPendingPackage='pygame-ce';setPythonStatus('Loading pygame-ce…');
+  if(frame.dataset.ready==='1'){pythonPendingPackage='';frame.contentWindow.postMessage({channel:'vscode-pygame',type:'install',package:'pygame-ce'},'*');}
+  return;
+ }
+ pythonRuntimeMode='worker';
+ try{createPythonWorker().postMessage({type:'install',package:raw});}
+ catch(error){pythonRunning=false;pushPythonOutput('error',String(error));syncPythonControls();}
+}
+// The pygame iframe sends a ready message before accepting its install command.
+window.addEventListener('message',event=>{
+ const msg=event.data||{};if(!pythonGameFrame||event.source!==pythonGameFrame.contentWindow||msg.channel!=='vscode-pygame')return;
+ if(msg.type==='frame-ready'&&pythonPendingPackage){const name=pythonPendingPackage;pythonPendingPackage='';pythonGameFrame.contentWindow.postMessage({channel:'vscode-pygame',type:'install',package:name},'*');}
+ else if(msg.type==='installed'){pythonRunning=false;setPythonStatus(`Package ready: ${msg.package||'pygame-ce'}`);pushPythonOutput('success',`${msg.package||'pygame-ce'} is ready in the browser canvas runtime.`);syncPythonControls();}
+});
+async function pythonBridgeFetch(path,options={}){
+ if(!pythonBridgeToken)throw new Error('Bridge token is empty.');
+ const headers={...(options.headers||{}),'Authorization':`Bearer ${pythonBridgeToken}`};
+ if(options.body)headers['Content-Type']='application/json';
+ const response=await fetch(PYTHON_BRIDGE_URL+path,{...options,headers,cache:'no-store'});
+ let data={};try{data=await response.json()}catch(_){throw new Error(`Bridge returned HTTP ${response.status} with an invalid response.`)}
+ if(!response.ok||data.ok===false)throw new Error(data.error||`Bridge request failed (HTTP ${response.status})`);
+ return data;
+}
+function updatePythonBridgeUI(){
+ const state=$('#pythonBridgeState');if(!state)return;
+ state.classList.toggle('connected',pythonBridgeConnected);state.classList.toggle('warning',!pythonBridgeConnected);
+ if(pythonBridgeConnected&&pythonBridgeInfo){
+  const tk=pythonBridgeInfo.tkinter_available?'Tkinter GUI ready':(pythonBridgeInfo.tkinter_installed?'Tkinter installed · GUI unavailable':'Tkinter missing');
+  const display=pythonBridgeInfo.display_available?'desktop display detected':'no desktop display';
+  state.textContent=`Connected · Python ${pythonBridgeInfo.python} · ${tk} · ${display}`;
+ }else state.textContent='Not connected · Start the local bridge first';
+ const token=$('#pythonBridgeToken');if(token&&pythonBridgeConnected)token.value='';
+}
+async function connectPythonBridge(){
+ const input=$('#pythonBridgeToken');const token=(input?.value||'').trim();if(!token){pushPythonOutput('warning','Paste the token printed by vscode_python_bridge.py first.');return;}
+ const portValue=Number($('#pythonBridgePort')?.value||8765);if(!Number.isInteger(portValue)||portValue<1024||portValue>65535){pushPythonOutput('error','Port must be an integer from 1024 to 65535.');return;}
+ PYTHON_BRIDGE_URL=`http://127.0.0.1:${portValue}`;
+ const state=$('#pythonBridgeState');if(state)state.textContent=`Connecting to 127.0.0.1:${portValue}…`;
+ try{
+  pythonBridgeToken=token;const info=await pythonBridgeFetch('/health');pythonBridgeInfo=info;pythonBridgeConnected=true;updatePythonBridgeUI();
+  pushPythonOutput('success',`Connected to Linux Python ${info.python} (${info.executable}).`);
+  if(info.tkinter_available)pushPythonOutput('success','Tkinter is installed and can open native desktop windows.');
+  else if(info.tkinter_installed)pushPythonOutput('warning',`Tkinter is installed, but the bridge could not create a test window: ${info.tkinter_message}. Start the bridge from the logged-in Linux Mint desktop session.`);
+  else pushPythonOutput('warning',`Tkinter module is missing: ${info.tkinter_message}. Install python3-tk from Linux Mint Software Manager, then restart the bridge.`);
+  if(!info.display_available)pushPythonOutput('warning','No desktop display variable was detected. Tkinter windows may not appear in this session.');
+  notify('Linux Python Bridge に接続しました');
+ }catch(error){pythonBridgeToken='';pythonBridgeConnected=false;pythonBridgeInfo=null;updatePythonBridgeUI();if(state)state.textContent='Connection failed · Check bridge/token/browser permission';pushPythonOutput('error',String(error));pushPythonOutput('info','Check that the Python bridge terminal is still open, the token is exact, and Chrome allows this local connection.');}
+}
+function disconnectPythonBridge(){
+ if(pythonRuntimeMode==='native'&&pythonRunning)void stopNativePythonTask();
+ pythonBridgeToken='';pythonBridgeConnected=false;pythonBridgeInfo=null;updatePythonBridgeUI();pushPythonOutput('info','Disconnected from the local Linux Python bridge.');
+}
+function nativeWorkspaceSnapshot(activeFile,activeCode){
+ const snapshot={};for(const [name,value] of Object.entries(files)){if(typeof value==='string')snapshot[name]=value;}
+ snapshot[activeFile]=activeCode;return snapshot;
+}
+async function startNativePythonTask(path,code){
+ if(!pythonBridgeConnected){pushPythonOutput('error','Linux Python bridge is not connected.');pythonRunning=false;syncPythonControls();return;}
+ if(pythonNativePollTimer){clearTimeout(pythonNativePollTimer);pythonNativePollTimer=null;}
+ pythonRunning=true;pythonRuntimeMode='native';pythonCurrentFile=path;pythonNativeTaskId='';$('#pythonGameHost')?.classList.remove('show');setPythonStatus(`Starting Linux Python · ${path}…`);syncPythonControls();
+ try{
+  const result=await pythonBridgeFetch('/run',{method:'POST',body:JSON.stringify({filename:path,code,workspace:nativeWorkspaceSnapshot(path,code)})});
+  pythonNativeTaskId=result.id;pushPythonOutput('success',`Started with Linux Python ${result.python}.`);pushPythonOutput('info','Tkinter windows open as normal Linux desktop windows. Close the Tk window to finish the process.');
+  pollNativePythonTask();
+ }catch(error){pythonRunning=false;pythonNativeTaskId='';setPythonStatus('Linux Python launch failed');pushPythonOutput('error',String(error));syncPythonControls();}
+}
+async function pollNativePythonTask(){
+ const id=pythonNativeTaskId;if(!id||!pythonBridgeConnected)return;
+ try{
+  const result=await pythonBridgeFetch('/poll?id='+encodeURIComponent(id));
+  (result.output||[]).forEach(line=>pushPythonOutput('stdout',line));
+  if(result.running){setPythonStatus(`Linux Python running · ${pythonCurrentFile}`);pythonNativePollTimer=setTimeout(pollNativePythonTask,350);}
+  else{
+   pythonRunning=false;pythonNativeTaskId='';pythonNativePollTimer=null;
+   if(result.exit_code===0){setPythonStatus(`Finished · ${pythonCurrentFile}`);pushPythonOutput('success','Linux Python process finished with exit code 0.');}
+   else{setPythonStatus(`Exited · code ${result.exit_code}`);pushPythonOutput('error',`Linux Python process exited with code ${result.exit_code}.`);}
+   syncPythonControls();
+  }
+ }catch(error){pythonRunning=false;pythonNativeTaskId='';pythonNativePollTimer=null;setPythonStatus('Linux Python connection lost');pushPythonOutput('error',String(error));syncPythonControls();}
+}
+async function stopNativePythonTask(){
+ const id=pythonNativeTaskId;if(!id){pythonRunning=false;syncPythonControls();return;}
+ if(pythonNativePollTimer){clearTimeout(pythonNativePollTimer);pythonNativePollTimer=null;}
+ try{await pythonBridgeFetch('/stop',{method:'POST',body:JSON.stringify({id})});pushPythonOutput('info','Stop signal sent to Linux Python.');}
+ catch(error){pushPythonOutput('warning',`Could not send stop signal: ${error}`);}
+ pythonRunning=false;pythonNativeTaskId='';setPythonStatus('Stopped · Linux Python');syncPythonControls();
+}
+async function runNativePythonFile(){
+ const path=activePath;if(!path||(!/\.py$/i.test(path)&&language(path)!=='python')){notify('Pythonファイル（.py）を開いてから実行してください。');return;}
+ const code=String(getValue(path));pythonCurrentFile=path;pythonOutputLines=[];showPanel('python');panelHeight=Math.max(panelHeight,300);$('#panel').style.height=panelHeight+'px';renderPythonPanel();pushPythonOutput('info',`▶ Linux Python · ${path}`);
+ if(!pythonBridgeConnected){pushPythonOutput('warning','Connect the Linux Python bridge first. Start vscode_python_bridge.py in a terminal and paste its token above.');return;}
+ await startNativePythonTask(path,code);
+}
+function insertPythonTkinterTemplate(){
+ if(!activePath||(!/\.py$/i.test(activePath)&&language(activePath)!=='python')){notify('先にPythonファイルを開いてください');return;}
+ const sample=`import tkinter as tk\nfrom tkinter import ttk\n\nroot = tk.Tk()\nroot.title("My Tkinter App")\nroot.geometry("420x280")\n\nmain = ttk.Frame(root, padding=20)\nmain.pack(fill="both", expand=True)\n\ntitle = ttk.Label(main, text="Hello, Tkinter!", font=("Sans", 18, "bold"))\ntitle.pack(pady=(10, 18))\n\nmessage = tk.StringVar(value="This is a native Linux desktop window.")\nmessage_label = ttk.Label(main, textvariable=message, wraplength=340)\nmessage_label.pack(pady=8)\n\ndef on_click():\n    message.set("Button clicked!")\n\nbutton = ttk.Button(main, text="Click me", command=on_click)\nbutton.pack(pady=14)\n\nroot.mainloop()`;
+ setValue(activePath,sample);if(editor&&monacoReady)editor.focus();else $('#fallbackEditor').focus();pushPythonOutput('info','Tkinter starter inserted. Connect the Linux Python bridge, then run with Linux Python (or press F5). Save with Ctrl+S.');
+}
+
+function runActiveFile(){
+ const path=activePath;if(!path){notify('実行するファイルを開いてください');return;}
+ if(/\.py$/i.test(path)||language(path)==='python'){runPythonFile();return;}
+ if(/\.html?$/i.test(path)){runPreview();return;}
+ notify('現在のファイル形式は未対応です。Python（.py）またはHTMLファイルを開いてください。');
+}
+function updateRunActionButton(){
+ const button=$('#runBtn');if(!button)return;
+ const isPython=!!activePath&&(/\.py$/i.test(activePath)||language(activePath)==='python');
+ button.textContent=(uiLanguage==='en'?'▷ Run':'▷ 実行')+(isPython?' Python':'');
+ button.title=isPython?'Run the active Python file (F5)':'Preview the active HTML file (F5)';
+}
+// Capture the shortcut before Monaco/the browser can consume it. Save and
+// Save As are handled by the same verified path as the toolbar commands.
+document.addEventListener('keydown',event=>{
+ const modifier=event.ctrlKey||event.metaKey;
+ if(!modifier||event.altKey||event.key.toLowerCase()!=='s')return;
+ event.preventDefault();event.stopImmediatePropagation();
+ void saveFile(activePath,event.shiftKey);
+},true);
+
+async function bootApp(){
+ await loadState();
+ // Start on Welcome every fresh launch. Workspace contents are restored only if a folder was explicitly connected.
+ if(!workspaceDirectoryHandle&&fsFileHandles.size===0){files={};tabs=[];activePath='';}
+ document.body.dataset.theme=theme;document.body.classList.toggle('light',theme==='light'||theme==='quiet-light');
+ applyUiLanguage();renderTabs();setView('explorer');showWelcome();updateRunActionButton();
+ setupMonaco();updateStorageStatus();
+}
+
+// Start in Welcome with no folder pre-opened.
+
+bootApp().catch(err=>{console.error(err);fallbackToTextarea();});
+})();
+</script>
+</body>
+</html>
