@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PIXEL NOTE - ドット絵エディター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Inter:wght@400;600;700&amp;display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #121216;
+      color: #f4f4f6;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-pixel {
+      font-family: 'DotGothic16', sans-serif;
+    }
+
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #cccccc 25%, transparent 25%),
+        linear-gradient(-45deg, #cccccc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cccccc 75%),
+        linear-gradient(-45deg, transparent 75%, #cccccc 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    .checkerboard-sm {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(-45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d1d5db 75%),
+        linear-gradient(-45deg, transparent 75%, #d1d5db 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+    }
+
+    .pixel-bg-pattern {
+      background-color: #101018;
+      background-image: radial-gradient(#26263a 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
+
+    .pixel-btn {
+      box-shadow: 0 4px 0 #312e81, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #312e81, 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes floatPixel {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .animate-float {
+      animation: floatPixel 2.6s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1e1e24;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f4e;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #525266;
+    }
+
+    #pixelCanvas {
+      touch-action: none;
+      image-rendering: pixelated;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .tool-btn.active {
+      background-color: #6366f1;
+      color: white;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+    }
+
+    .color-swatch.active {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px #121216, 0 0 0 4px #6366f1;
+      z-index: 10;
+    }
+  </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ==================== 1. ゲーム風タイトル画面 ==================== -->
+  <section id="titleScreen"
+    class="fixed inset-0 z-40 pixel-bg-pattern flex flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-md w-full flex flex-col items-center">
+      <!-- ピクセルロゴアイコン -->
+      <div
+        class="animate-float mb-6 w-20 h-20 bg-indigo-600 border-4 border-indigo-300 rounded-none flex items-center justify-center shadow-[0_0_30px_rgba(99,102,241,0.5)]">
+        <svg class="w-12 h-12 text-white" viewBox="0 0 16 16" fill="currentColor">
+          <path
+            d="M2 2h3v3H2V2zm4 0h4v3H6V2zm5 0h3v3h-3V2zM2 6h3v4H2V6zm4 0h4v4H6V6zm5 0h3v4h-3V6zM2 11h3v3H2v-3zm4 0h4v3H6v-3zm5 0h3v3h-3v-3z" />
+        </svg>
+      </div>
+
+      <!-- ==================== 5. お手本サンプル12種モーダル ==================== -->
+      <div id="samplesModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div
+          class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400 text-lg">★</span>
+              <h3 class="font-bold text-base text-white">お手本サンプル集（全12種類）</h3>
+            </div>
+            <button id="closeSamplesBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1">
+            <p class="text-xs text-gray-400 mb-4">気になるサンプルを選ぶと、新しい作品としてマイギャラリーに追加され、そのまま編集や透過PNG書き出しができます。</p>
+            <div id="samplesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              <!-- 12種のサンプルがここに入ります -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 6. 透過PNG書き出しモーダル ==================== -->
+      <div id="exportModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div
+          class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+            <h2 class="font-bold text-base text-white">ゲーム用 透過PNG書き出し</h2>
+            <button id="closeExportBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="p-5 flex flex-col gap-4">
+            <div class="checkerboard h-40 rounded-xl flex items-center justify-center border border-gray-700 p-4">
+              <img id="exportPreviewImg" alt="Export Preview" class="max-h-full max-w-full object-contain" style="image-rendering: pixelated;">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">出力サイズ倍率（ゲームエンジン向け）</label>
+              <select id="exportScaleSelect" class="w-full bg-[#22222c] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="1">1倍 (ドット等倍 - Unity / Godot / RPGツクール向け)</option>
+                <option value="4">4倍 (SNSアイコン・資料用)</option>
+                <option value="8" selected>8倍 (くっきり高解像度)</option>
+                <option value="16">16倍 (特大サイズ)</option>
+              </select>
+              <p id="exportDimensionsInfo" class="text-[11px] text-indigo-400 mt-1">出力解像度: 128 x 128 px（背景完全透過）</p>
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer bg-[#22222c] p-3 rounded-lg border border-gray-800">
+              <input type="checkbox" id="trimTransparentCheck" class="w-4 h-4 accent-indigo-600 rounded">
+              <div>
+                <div class="text-xs font-semibold text-gray-200">周囲の透明余白を自動カット</div>
+                <div class="text-[10px] text-gray-400">キャラクターの当たり判定に合わせやすくなります</div>
+              </div>
+            </label>
+            <button id="downloadPngBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>透過PNGをダウンロード</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 確認ダイアログ -->
+      <div id="confirmModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#18181f] border border-gray-700 rounded-xl w-full max-w-sm p-5 shadow-2xl">
+          <h3 id="confirmTitle" class="font-bold text-white text-base mb-2">確認</h3>
+          <p id="confirmMessage" class="text-xs text-gray-300 mb-5 leading-relaxed">本当に実行しますか？</p>
+          <div class="flex justify-end gap-2">
+            <button id="confirmCancelBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">キャンセル</button>
+            <button id="confirmOkBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-500">実行する</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- トースト通知 -->
+      <div id="toast"
+        class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-gray-900 border border-indigo-500/60 text-white px-4 py-2 rounded-full text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        通知メッセージ
+      </div>
+
+      <script>
+        const STORAGE_KEY_WORKS='pixel_note_gallery_v2';
+const PALETTES={
+pico8:['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'],
+pastel:['#2b2d42','#8d99ae','#edf2f4','#ffffff','#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#ff8fa3','#ffb3c1','#fb6f92','#ffe5ec'],
+gameboy:['#0f380f','#306230','#8bac0f','#9bbc0f','#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179','#29366f','#3b5dc9','#41a6f6','#73eff7'],
+rpg:['#141013','#3b1725','#73172d','#b4202a','#df3e23','#fa6a0a','#f9a31b','#ffd541','#fffc40','#d6f264','#9cdb43','#59c135','#14a02e','#1a7a3e','#24523b','#ffffff']
+};
+const SAMPLE_SPRITES=[
+{title:'勇者',size:16,map:{'.':null,'k':'#141013','h':'#8B4513','s':'#FFCCAA','b':'#29ADFF','w':'#FFFFFF','y':'#FFEC27','r':'#FF004D','g':'#C2C3C7'},rows:['................','.....kkkkkk.....','....khhhhhhk....','...khhhhhhhhk...','...khsssssshk...','...kskkkkkksk...','...kskwkkwksk...','...kssssssssk...','....kssssssk....','...kbbbbbbbbk...','..kssbbbbbbssk..','..kssbyyyybsgk..','...kkbbbbbbkgk..','....kbbbbbbkgk..','....kbb..bbk....','....kkk..kkk....']},
+{title:'ハート',size:16,map:{'.':null,'k':'#141013','r':'#FF004D','p':'#FF77A8','w':'#FFFFFF'},rows:['................','................','...kkk....kkk...','..krrrk..krrrk..','.krwrrrkkrpprrk.','.krwrrrrrrrrrrk.','.krrrrrrrrrrrrk.','.krrrrrrrrrrrrk.','..krrrrrrrrrrk..','...krrrrrrrrk...','....krrrrrrk....','.....krrrrk.....','......krrk......','.......kk.......','................','................']},
+{title:'スライム',size:16,map:{'.':null,'k':'#1D2B53','b':'#29ADFF','l':'#9BF6FF','w':'#FFFFFF'},rows:['................','................','.......kk.......','......kbbk......','.....kbbbbk.....','....kbwbbbbk....','...kbwbbbbbbk...','..kbbbbbbbbbbk..','.kbbbbbbbbbbbbk.','.kbbkbbbbbbkbbk.','.kbbkbbbbbbkbbk.','.kbbbbbbbbbbbbk.','..kllllllllllk..','...kkkkkkkkkk...','................','................']},
+{title:'伝説の剣',size:16,map:{'.':null,'k':'#141013','w':'#FFFFFF','g':'#C2C3C7','s':'#83769C','y':'#FFEC27','o':'#FFA300','b':'#29ADFF'},rows:['............kkk.','...........kwwk.','..........kwwgk.','.........kwwgk..','........kwwgk...','.......kwwgk....','...kk.kwwgk.....','..kyykwwgk......','...kyybgk.......','...koyyk........','..koyyoyk.......','.koyk..kk.......','kyyk............','kkk.............','................','................']},
+{title:'木の盾',size:16,map:{'.':null,'k':'#141013','g':'#C2C3C7','s':'#83769C','b':'#AB5236','d':'#7E2553','y':'#FFEC27'},rows:['................','..kkkkkkkkkkkk..','.kggggggggggggk.','.kgbbbbbbbbbbgk.','.kgbbbyyyybbbgk.','.kgbbbyyyybbbgk.','.kgbbbbbbbbbbgk.','.kgbbbbbbbbbbgk.','..kgbbbbbbbbgk..','..kgbbbbbbbbgk..','...kgbbbbbbgk...','....kgbbbbgk....','.....kgbbgk.....','......kggk......','.......kk.......','................']},
+{title:'回復ポーション',size:16,map:{'.':null,'k':'#141013','c':'#AB5236','g':'#C2C3C7','w':'#FFFFFF','r':'#FF004D','p':'#FF77A8'},rows:['......kkkk......','......kcck......','......kcck......','.....kggggk.....','......kggk......','....kkggggkk....','...kggggggggk...','..kgrrrrrrrrgk..','..kgrwrrrrrrgk..','..kgrrrrrrrrgk..','..kgrrrrrrrrgk..','..kgrpppppppgk..','...kggggggggk...','....kkkkkkkk....','................','................']},
+{title:'宝箱',size:16,map:{'.':null,'k':'#141013','b':'#AB5236','d':'#7E2553','y':'#FFEC27','g':'#C2C3C7'},rows:['................','................','..kkkkkkkkkkkk..','.kbbbbbbbbbbbbk.','.kbybbbbbbbbbyk.','.kbbbbbbbbbbbbk.','.kkkkkkkkkkkkkk.','.kdddddyydddddk.','.kdddddyydddddk.','.kddddddddddddk.','.kddddddddddddk.','.kdydddddddddyk.','.kkkkkkkkkkkkkk.','................','................','................']},
+{title:'コイン',size:16,map:{'.':null,'k':'#141013','y':'#FFEC27','o':'#FFA300','w':'#FFFFFF'},rows:['................','.....kkkkkk.....','....kyyyyyyk....','...kywyyyyoyk...','..kywyyoooyoyk..','..kyyyoyyyooyk..','..kyyyoyyyooyk..','..kyyyoyyyooyk..','..kyyyoyyyooyk..','..kyyyoyyyooyk..','..kyyyyoooyoyk..','...kyyyyyyoyk...','....kyyyyyyk....','.....kkkkkk.....','................','................']},
+{title:'おばけ',size:16,map:{'.':null,'k':'#1D2B53','w':'#FFFFFF','g':'#C2C3C7','p':'#FF77A8'},rows:['................','.....kkkkkk.....','....kwwwwwwk....','...kwwwwwwwwk...','..kwwwwwwwwwwk..','..kwwkkwwkkwwk..','..kwwkkwwkkwwk..','..kwpwwwwwwpwk..','..kwwwwwwwwwwk..','..kwwwwwwwwwwk..','..kwwwwwwwwwwk..','..kwwwwwwwwwwk..','..kwkkwkkwkkwk..','..kk..kk..kk.k..','................','................']},
+{title:'りんご',size:16,map:{'.':null,'k':'#141013','b':'#AB5236','g':'#00E436','r':'#FF004D','w':'#FFFFFF'},rows:['.......kk.......','.......kbk.kkk..','........kbkgggk.','....kkkkkbkkkk..','...krrrrrrrrrk..','..krrwrrrrrrrrk.','.krrwrrrrrrrrrrk','.krrrrrrrrrrrrrk','.krrrrrrrrrrrrrk','.krrrrrrrrrrrrrk','..krrrrrrrrrrrk.','..krrrrrrrrrrrk.','...krrrrrrrrrk..','....kkkk.kkkk...','................','................']},
+{title:'黄金のカギ',size:16,map:{'.':null,'k':'#141013','y':'#FFEC27','o':'#FFA300','w':'#FFFFFF'},rows:['................','.....kkkkkk.....','....kyyyyyyk....','...kywkkkkoyk...','...kyk....kyk...','...kywkkkkoyk...','....kyyyyyyk....','......kyyk......','......kyok......','......kyyyk.....','......kyok......','......kyyyk.....','......kyok......','......kkkk......','................','................']},
+{title:'ファイア',size:16,map:{'.':null,'k':'#141013','r':'#FF004D','o':'#FFA300','y':'#FFEC27','w':'#FFFFFF'},rows:['.......kk.......','......krrk......','.....krrrrk.....','....krrrrrrk....','...krrroorrrk...','..krrroooorrrk..','..krrooyyoorrk..','.krrrooyyyoorrk.','.krrooywyyoorrk.','.krrooywyyoorrk.','..krrooyyoorrk..','..krrroooorrrk..','...krrrrrrrrk...','....kkkkkkkk....','................','................']}
+];
+
+let state={id:null,title:'無題のドット絵',gridSize:16,pixels:[],currentColor:'#FF004D',currentTool:'pen',isMirror:false,showGrid:true,history:[],historyIndex:-1,isDrawing:false,selectedNewSize:16};
+const canvas=document.getElementById('pixelCanvas'),ctx=canvas.getContext('2d'),preview1x=document.getElementById('previewCanvas1x'),preview3x=document.getElementById('previewCanvas3x'),saveStatus=document.getElementById('saveStatus'),titleInput=document.getElementById('artTitleInput'),titleInputMobile=document.getElementById('artTitleInputMobile');
+let autoSaveTimer=null;
+function init(){setupPalette('pico8');updateGalleryBadge();bindEvents();}
+function showScreen(screenName){
+document.getElementById('titleScreen').classList.add('hidden');
+document.getElementById('galleryScreen').classList.add('hidden');
+document.getElementById('editorScreen').classList.add('hidden');
+if(screenName==='title'){document.getElementById('titleScreen').classList.remove('hidden');}
+else if(screenName==='gallery'){renderGallery();document.getElementById('galleryScreen').classList.remove('hidden');}
+else if(screenName==='editor'){document.getElementById('editorScreen').classList.remove('hidden');resizeCanvasDisplay();renderAll();}
+}
+function createNewWork(size=16,title='無題のドット絵',initialPixels=null){
+state.id='art_'+Date.now()+'_'+Math.random().toString(36).substr(2,5);
+state.title=title.trim()||'無題のドット絵';
+state.gridSize=size;
+state.pixels=initialPixels?[...initialPixels]:new Array(size*size).fill(null);
+state.history=[];
+state.historyIndex=-1;
+syncInputsWithState();
+pushHistory();
+saveCurrentWorkNow();
+showScreen('editor');
+}
+function loadWork(work){
+state.id=work.id;
+state.title=work.title||'無題のドット絵';
+state.gridSize=work.gridSize||16;
+state.pixels=[...work.pixels];
+state.history=[];
+state.historyIndex=-1;
+syncInputsWithState();
+pushHistory();
+showScreen('editor');
+}
+function syncInputsWithState(){
+titleInput.value=state.title;
+titleInputMobile.value=state.title;
+document.getElementById('canvasSizeBadge').textContent=`${state.gridSize} x ${state.gridSize} px`;
+document.getElementById('canvasSizeBadgeMobile').textContent=`${state.gridSize}x${state.gridSize}`;
+}
+function triggerAutoSave(){
+saveStatus.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block"></span> 保存中...`;
+saveStatus.className='text-[11px] text-amber-400 flex items-center gap-1';
+clearTimeout(autoSaveTimer);
+autoSaveTimer=setTimeout(()=>{saveCurrentWorkNow();},350);
+}
+function saveCurrentWorkNow(){
+if(!state.id)return;
+const works=getAllWorks();
+const thumb=generateDataURL(6,false);
+const workData={id:state.id,title:state.title.trim()||'無題のドット絵',gridSize:state.gridSize,pixels:state.pixels,thumbnail:thumb.dataUrl,updatedAt:Date.now()};
+const existingIdx=works.findIndex(w=>w.id===state.id);
+if(existingIdx>=0){works[existingIdx]=workData;}else{works.unshift(workData);}
+try{
+localStorage.setItem(STORAGE_KEY_WORKS,JSON.stringify(works));
+saveStatus.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> 自動保存済み`;
+saveStatus.className='text-[11px] text-emerald-400 flex items-center gap-1';
+updateGalleryBadge();
+}catch(e){
+saveStatus.innerHTML=`<span class="w-1.5 h-1.5 rounded-full bg-red-400 inline-block"></span> 容量上限`;
+saveStatus.className='text-[11px] text-red-400 flex items-center gap-1';
+}
+}
+function getAllWorks(){
+try{const raw=localStorage.getItem(STORAGE_KEY_WORKS);return raw?JSON.parse(raw):[];}catch(e){return[];}
+}
+function updateGalleryBadge(){
+document.getElementById('galleryCountBadge').textContent=getAllWorks().length;
+}
+function pushHistory(){
+if(state.historyIndex<state.history.length-1){state.history=state.history.slice(0,state.historyIndex+1);}
+state.history.push([...state.pixels]);
+if(state.history.length>40){state.history.shift();}else{state.historyIndex++;}
+updateHistoryButtons();
+}
+function undo(){
+if(state.historyIndex>0){state.historyIndex--;state.pixels=[...state.history[state.historyIndex]];renderAll();triggerAutoSave();updateHistoryButtons();}
+}
+function redo(){
+if(state.historyIndex<state.history.length-1){state.historyIndex++;state.pixels=[...state.history[state.historyIndex]];renderAll();triggerAutoSave();updateHistoryButtons();}
+}
+function updateHistoryButtons(){
+document.getElementById('undoBtn').disabled=state.historyIndex<=0;
+document.getElementById('redoBtn').disabled=state.historyIndex>=state.history.length-1;
+}
+function resizeCanvasDisplay(){
+const container=document.getElementById('canvasContainer');
+const rect=container.getBoundingClientRect();
+const maxDim=Math.min(rect.width-32,rect.height-48,560);
+const pixelScale=Math.max(4,Math.floor(maxDim/state.gridSize));
+const finalSize=pixelScale*state.gridSize;
+canvas.width=finalSize;
+canvas.height=finalSize;
+renderCanvas();
+}
+
+function renderAll(){renderCanvas();renderPreviews();}
+function renderCanvas(){
+const size=state.gridSize,cellSize=canvas.width/size;
+ctx.clearRect(0,0,canvas.width,canvas.height);
+for(let y=0;y<size;y++){
+for(let x=0;x<size;x++){
+const color=state.pixels[y*size+x];
+if(color){ctx.fillStyle=color;ctx.fillRect(Math.floor(x*cellSize),Math.floor(y*cellSize),Math.ceil(cellSize),Math.ceil(cellSize));}
+}
+}
+if(state.showGrid&&cellSize>=6){
+ctx.strokeStyle='rgba(128, 128, 140, 0.28)';
+ctx.lineWidth=1;
+ctx.beginPath();
+for(let i=1;i<size;i++){const pos=Math.floor(i*cellSize)+0.5;ctx.moveTo(pos,0);ctx.lineTo(pos,canvas.height);ctx.moveTo(0,pos);ctx.lineTo(canvas.width,pos);}
+ctx.stroke();
+}
+if(state.isMirror){
+ctx.strokeStyle='rgba(99, 102, 241, 0.85)';
+ctx.lineWidth=2;
+ctx.setLineDash([4,4]);
+ctx.beginPath();
+const mid=canvas.width/2;
+ctx.moveTo(mid,0);
+ctx.lineTo(mid,canvas.height);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+}
+function renderPreviews(){
+const size=state.gridSize;
+preview1x.width=size;preview1x.height=size;
+const ctx1=preview1x.getContext('2d');ctx1.clearRect(0,0,size,size);
+const scale3=size>32?2:3;
+preview3x.width=size*scale3;preview3x.height=size*scale3;
+const ctx3=preview3x.getContext('2d');ctx3.clearRect(0,0,preview3x.width,preview3x.height);
+for(let y=0;y<size;y++){
+for(let x=0;x<size;x++){
+const color=state.pixels[y*size+x];
+if(color){ctx1.fillStyle=color;ctx1.fillRect(x,y,1,1);ctx3.fillStyle=color;ctx3.fillRect(x*scale3,y*scale3,scale3,scale3);}
+}
+}
+}
+function applyToolAt(x,y,isStart=false){
+const size=state.gridSize;
+if(x<0||x>=size||y<0||y>=size)return;
+const idx=y*size+x;
+if(state.currentTool==='eyedropper'){
+const picked=state.pixels[idx];
+if(picked){selectColor(picked);setTool('pen');showToast(`色を抽出: ${picked}`);}
+else{setTool('eraser');showToast('透明色を選択しました');}
+return;
+}
+if(state.currentTool==='fill'){
+if(!isStart)return;
+const targetColor=state.pixels[idx],fillColor=state.currentColor;
+if(targetColor===fillColor)return;
+floodFill(x,y,targetColor,fillColor);
+if(state.isMirror){const mirrorX=size-1-x,mirrorTarget=state.pixels[y*size+mirrorX];if(mirrorTarget!==fillColor){floodFill(mirrorX,y,mirrorTarget,fillColor);}}
+renderAll();pushHistory();triggerAutoSave();
+return;
+}
+const paintColor=state.currentTool==='eraser'?null:state.currentColor;
+let changed=false;
+if(state.pixels[idx]!==paintColor){state.pixels[idx]=paintColor;changed=true;}
+if(state.isMirror){const mirrorX=size-1-x,mirrorIdx=y*size+mirrorX;if(state.pixels[mirrorIdx]!==paintColor){state.pixels[mirrorIdx]=paintColor;changed=true;}}
+if(changed){renderAll();triggerAutoSave();}
+}
+function floodFill(startX,startY,targetColor,replacementColor){
+const size=state.gridSize,queue=[[startX,startY]],visited=new Set();
+while(queue.length>0){
+const[cx,cy]=queue.shift(),key=`${cx},${cy}`;
+if(visited.has(key)||cx<0||cx>=size||cy<0||cy>=size)continue;
+const idx=cy*size+cx;
+if(state.pixels[idx]!==targetColor)continue;
+visited.add(key);state.pixels[idx]=replacementColor;
+queue.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+}
+}
+function getGridCoordsFromEvent(e){
+const rect=canvas.getBoundingClientRect();
+const clientX=e.touches?e.touches[0].clientX:e.clientX;
+const clientY=e.touches?e.touches[0].clientY:e.clientY;
+const x=Math.floor(((clientX-rect.left)/rect.width)*state.gridSize);
+const y=Math.floor(((clientY-rect.top)/rect.height)*state.gridSize);
+return{x,y};
+}
+function setTool(toolName){
+state.currentTool=toolName;
+document.querySelectorAll('.tool-btn').forEach(btn=>{btn.classList.toggle('active',btn.dataset.tool===toolName);});
+}
+function selectColor(hex){
+state.currentColor=hex.toUpperCase();
+document.getElementById('colorPickerInput').value=state.currentColor;
+document.getElementById('currentColorPreview').style.backgroundColor=state.currentColor;
+document.getElementById('currentHexText').textContent=state.currentColor;
+if(state.currentTool==='eraser'){setTool('pen');}
+document.querySelectorAll('.color-swatch').forEach(sw=>{sw.classList.toggle('active',sw.dataset.color===state.currentColor);});
+}
+function setupPalette(presetKey){
+const grid=document.getElementById('paletteGrid');grid.innerHTML='';
+const colors=PALETTES[presetKey]||PALETTES.pico8;
+colors.forEach(hex=>{
+const btn=document.createElement('button');
+btn.className='color-swatch w-full aspect-square rounded-md border border-black/40 transition-transform cursor-pointer';
+btn.style.backgroundColor=hex;btn.dataset.color=hex.toUpperCase();
+if(hex.toUpperCase()===state.currentColor){btn.classList.add('active');}
+btn.addEventListener('click',()=>selectColor(hex));
+grid.appendChild(btn);
+});
+}
+
+function generateDataURLFromPixels(pixelsArr,size,scale=1,trimTransparent=false){
+let minX=0,minY=0,maxX=size-1,maxY=size-1;
+if(trimTransparent){
+minX=size;minY=size;maxX=-1;maxY=-1;
+for(let y=0;y<size;y++){for(let x=0;x<size;x++){if(pixelsArr[y*size+x]!==null){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}}
+if(maxX<minX||maxY<minY){minX=0;minY=0;maxX=0;maxY=0;}
+}
+const outW=(maxX-minX+1)*scale,outH=(maxY-minY+1)*scale;
+const offCanvas=document.createElement('canvas');offCanvas.width=outW;offCanvas.height=outH;
+const offCtx=offCanvas.getContext('2d');offCtx.clearRect(0,0,outW,outH);
+for(let y=minY;y<=maxY;y++){for(let x=minX;x<=maxX;x++){const color=pixelsArr[y*size+x];if(color){offCtx.fillStyle=color;offCtx.fillRect((x-minX)*scale,(y-minY)*scale,scale,scale);}}}
+return{dataUrl:offCanvas.toDataURL('image/png'),width:outW,height:outH};
+}
+function generateDataURL(scale=1,trimTransparent=false){
+return generateDataURLFromPixels(state.pixels,state.gridSize,scale,trimTransparent);
+}
+function updateExportPreview(){
+const scale=parseInt(document.getElementById('exportScaleSelect').value,10);
+const trim=document.getElementById('trimTransparentCheck').checked;
+const result=generateDataURL(scale,trim);
+document.getElementById('exportPreviewImg').src=result.dataUrl;
+document.getElementById('exportDimensionsInfo').textContent=`出力解像度: ${result.width} x ${result.height} px（背景完全透過PNG）`;
+}
+function renderGallery(){
+const works=getAllWorks();
+const grid=document.getElementById('galleryGrid');
+const emptyState=document.getElementById('emptyGalleryState');
+grid.innerHTML='';
+if(works.length===0){emptyState.classList.remove('hidden');return;}
+emptyState.classList.add('hidden');
+works.forEach(work=>{
+const dateStr=new Date(work.updatedAt).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const card=document.createElement('div');
+card.className='bg-[#1c1c24] rounded-xl border border-gray-800 hover:border-indigo-500/70 overflow-hidden flex flex-col transition shadow-md group';
+card.innerHTML=`<div class="checkerboard-sm aspect-square relative flex items-center justify-center p-4 cursor-pointer open-work-area"><img src="${work.thumbnail}" alt="${work.title}" class="w-full h-full object-contain group-hover:scale-105 transition-transform" style="image-rendering: pixelated;"><span class="absolute bottom-2 right-2 bg-black/75 text-gray-200 font-mono text-[10px] px-1.5 py-0.5 rounded">${work.gridSize}x${work.gridSize}</span></div><div class="p-3 bg-[#18181f] flex flex-col gap-2 border-t border-gray-800/80"><div class="flex items-start justify-between gap-1"><div class="min-w-0"><h3 class="text-xs font-bold text-white truncate">${work.title}</h3><p class="text-[10px] text-gray-400 mt-0.5">${dateStr}</p></div></div><div class="flex items-center gap-1.5 pt-1"><button class="load-btn flex-1 bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-[11px] font-semibold py-1.5 rounded-lg transition">編集する</button><button class="dl-btn bg-[#252530] hover:bg-gray-700 text-gray-300 p-1.5 rounded-lg transition" title="透過PNGダウンロード"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button><button class="del-btn bg-[#252530] hover:bg-red-900/60 text-gray-400 hover:text-red-300 p-1.5 rounded-lg transition" title="削除"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>`;
+const openHandler=()=>loadWork(work);
+card.querySelector('.open-work-area').addEventListener('click',openHandler);
+card.querySelector('.load-btn').addEventListener('click',openHandler);
+card.querySelector('.dl-btn').addEventListener('click',(e)=>{
+e.stopPropagation();
+const res=generateDataURLFromPixels(work.pixels,work.gridSize,8,false);
+const a=document.createElement('a');a.href=res.dataUrl;a.download=`${work.title}.png`;a.click();
+showToast('透過PNGをダウンロードしました');
+});
+card.querySelector('.del-btn').addEventListener('click',(e)=>{
+e.stopPropagation();
+showConfirmDialog('作品の削除',`「${work.title}」をマイギャラリーから削除しますか？`,()=>{
+const filtered=getAllWorks().filter(w=>w.id!==work.id);
+localStorage.setItem(STORAGE_KEY_WORKS,JSON.stringify(filtered));
+updateGalleryBadge();renderGallery();showToast('作品を削除しました');
+});
+});
+grid.appendChild(card);
+});
+}
+
+document.getElementById('closeExportBtn').addEventListener('click',()=>{document.getElementById('exportModal').classList.add('hidden');});
+document.getElementById('exportScaleSelect').addEventListener('change',updateExportPreview);
+document.getElementById('trimTransparentCheck').addEventListener('change',updateExportPreview);
+document.getElementById('downloadPngBtn').addEventListener('click',()=>{
+const scale=parseInt(document.getElementById('exportScaleSelect').value,10);
+const trim=document.getElementById('trimTransparentCheck').checked;
+const result=generateDataURL(scale,trim);
+const link=document.createElement('a');
+const safeName=(state.title.trim()||'pixel_art').replace(/[\\/:*?"<>|]/g,'_');
+link.download=`${safeName}_${result.width}x${result.height}.png`;
+link.href=result.dataUrl;link.click();
+document.getElementById('exportModal').classList.add('hidden');
+showToast('背景透過PNGを保存しました！');
+});
+window.addEventListener('resize',()=>{if(!document.getElementById('editorScreen').classList.contains('hidden')){resizeCanvasDisplay();}});
+
+function parseSamplePixels(sample){
+const pixels=new Array(sample.size*sample.size).fill(null);
+for(let y=0;y<sample.size;y++){const row=sample.rows[y]||'';for(let x=0;x<sample.size;x++){const ch=row[x]||'.';pixels[y*sample.size+x]=sample.map[ch]||null;}}
+return pixels;
+}
+function renderSamplesModal(){
+const grid=document.getElementById('samplesGrid');grid.innerHTML='';
+SAMPLE_SPRITES.forEach(sample=>{
+const pixels=parseSamplePixels(sample);
+const thumb=generateDataURLFromPixels(pixels,sample.size,6,false);
+const card=document.createElement('div');
+card.className='bg-[#22222c] rounded-xl border border-gray-800 hover:border-amber-400/70 overflow-hidden flex flex-col transition cursor-pointer group';
+card.innerHTML=`<div class="checkerboard-sm aspect-square flex items-center justify-center p-4"><img src="${thumb.dataUrl}" alt="${sample.title}" class="w-full h-full object-contain group-hover:scale-110 transition-transform" style="image-rendering: pixelated;"></div><div class="p-2.5 bg-[#1a1a22] flex items-center justify-between border-t border-gray-800"><span class="text-xs font-bold text-white">${sample.title}</span><span class="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">使う</span></div>`;
+card.addEventListener('click',()=>{
+document.getElementById('samplesModal').classList.add('hidden');
+createNewWork(sample.size,sample.title,pixels);
+showToast(`お手本「${sample.title}」をギャラリーに追加しました`);
+});
+grid.appendChild(card);
+});
+}
+function showConfirmDialog(title,message,onConfirm){
+const modal=document.getElementById('confirmModal');
+document.getElementById('confirmTitle').textContent=title;
+document.getElementById('confirmMessage').textContent=message;
+modal.classList.remove('hidden');
+const okBtn=document.getElementById('confirmOkBtn'),cancelBtn=document.getElementById('confirmCancelBtn');
+const cleanup=()=>{modal.classList.add('hidden');okBtn.onclick=null;cancelBtn.onclick=null;};
+okBtn.onclick=()=>{cleanup();onConfirm();};
+cancelBtn.onclick=cleanup;
+}
+function showToast(msg){
+const toast=document.getElementById('toast');toast.textContent=msg;toast.classList.remove('opacity-0');
+clearTimeout(toast._timer);toast._timer=setTimeout(()=>{toast.classList.add('opacity-0');},2200);
+}
+function bindEvents(){
+document.getElementById('startAppBtn').addEventListener('click',()=>showScreen('gallery'));
+document.getElementById('backToTitleBtn').addEventListener('click',()=>showScreen('title'));
+document.getElementById('backToGalleryBtn').addEventListener('click',()=>{saveCurrentWorkNow();showScreen('gallery');});
+document.getElementById('fabNewCanvasBtn').addEventListener('click',()=>{
+const count=getAllWorks().length+1;
+document.getElementById('newWorkTitleInput').value=`作品 ${count}`;
+document.getElementById('newCanvasModal').classList.remove('hidden');
+});
+document.getElementById('closeNewModalBtn').addEventListener('click',()=>{document.getElementById('newCanvasModal').classList.add('hidden');});
+document.querySelectorAll('.size-opt-btn').forEach(btn=>{
+btn.addEventListener('click',()=>{
+document.querySelectorAll('.size-opt-btn').forEach(b=>{b.className='size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500';});
+btn.className='size-opt-btn py-2.5 rounded-lg border-2 border-indigo-500 bg-indigo-600/20 text-xs font-mono font-bold text-white';
+state.selectedNewSize=parseInt(btn.dataset.size,10);
+});
+});
+document.getElementById('confirmCreateNewBtn').addEventListener('click',()=>{
+const title=document.getElementById('newWorkTitleInput').value;
+document.getElementById('newCanvasModal').classList.add('hidden');
+createNewWork(state.selectedNewSize,title,null);
+});
+document.getElementById('openSamplesBtn').addEventListener('click',()=>{renderSamplesModal();document.getElementById('samplesModal').classList.remove('hidden');});
+document.getElementById('closeSamplesBtn').addEventListener('click',()=>{document.getElementById('samplesModal').classList.add('hidden');});
+const startDraw=(e)=>{if(e.button!==undefined&&e.button!==0)return;state.isDrawing=true;const{x,y}=getGridCoordsFromEvent(e);applyToolAt(x,y,true);};
+const moveDraw=(e)=>{
+const{x,y}=getGridCoordsFromEvent(e);
+if(x>=0&&x<state.gridSize&&y>=0&&y<state.gridSize){document.getElementById('coordDisplay').textContent=`X: ${x+1}, Y: ${y+1}`;}
+if(!state.isDrawing)return;
+if(e.cancelable)e.preventDefault();
+applyToolAt(x,y,false);
+};
+const endDraw=()=>{if(state.isDrawing){state.isDrawing=false;if(state.currentTool==='pen'||state.currentTool==='eraser'){pushHistory();}}};
+canvas.addEventListener('mousedown',startDraw);
+window.addEventListener('mousemove',moveDraw);
+window.addEventListener('mouseup',endDraw);
+canvas.addEventListener('touchstart',startDraw,{passive:false});
+canvas.addEventListener('touchmove',moveDraw,{passive:false});
+window.addEventListener('touchend',endDraw);
+document.querySelectorAll('.tool-btn').forEach(btn=>{btn.addEventListener('click',()=>setTool(btn.dataset.tool));});
+document.getElementById('mirrorToggleBtn').addEventListener('click',(e)=>{
+state.isMirror=!state.isMirror;
+e.currentTarget.classList.toggle('bg-indigo-600',state.isMirror);
+e.currentTarget.classList.toggle('text-white',state.isMirror);
+document.getElementById('mirrorIndicator').classList.toggle('hidden',!state.isMirror);
+renderCanvas();
+showToast(state.isMirror?'左右対称ミラー: ON':'左右対称ミラー: OFF');
+});
+document.getElementById('gridToggleBtn').addEventListener('click',(e)=>{
+state.showGrid=!state.showGrid;
+e.currentTarget.classList.toggle('text-indigo-400',state.showGrid);
+e.currentTarget.classList.toggle('text-gray-500',!state.showGrid);
+renderCanvas();
+});
+document.getElementById('undoBtn').addEventListener('click',undo);
+document.getElementById('redoBtn').addEventListener('click',redo);
+window.addEventListener('keydown',(e)=>{
+if(document.getElementById('editorScreen').classList.contains('hidden'))return;
+if(document.activeElement.tagName==='INPUT')return;
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+else if(e.key.toLowerCase()==='p'){setTool('pen');}
+else if(e.key.toLowerCase()==='e'){setTool('eraser');}
+else if(e.key.toLowerCase()==='g'){setTool('fill');}
+else if(e.key.toLowerCase()==='i'){setTool('eyedropper');}
+else if(e.key.toLowerCase()==='m'){document.getElementById('mirrorToggleBtn').click();}
+});
+document.getElementById('colorPickerInput').addEventListener('input',(e)=>selectColor(e.target.value));
+document.getElementById('selectTransparentBtn').addEventListener('click',()=>{setTool('eraser');showToast('消しゴム（透明化）モード');});
+document.getElementById('palettePresetSelect').addEventListener('change',(e)=>setupPalette(e.target.value));
+const handleTitleChange=(val)=>{state.title=val;titleInput.value=val;titleInputMobile.value=val;triggerAutoSave();};
+titleInput.addEventListener('input',(e)=>handleTitleChange(e.target.value));
+titleInputMobile.addEventListener('input',(e)=>handleTitleChange(e.target.value));
+document.getElementById('clearCanvasBtn').addEventListener('click',()=>{
+showConfirmDialog('すべて透過クリア','キャンバスのすべてのドットを消去して透明にしますか？',()=>{state.pixels.fill(null);renderAll();pushHistory();triggerAutoSave();showToast('キャンバスをクリアしました');});
+});
+document.querySelectorAll('.preview-bg-btn').forEach(btn=>{
+btn.addEventListener('click',()=>{
+document.querySelectorAll('.preview-bg-btn').forEach(b=>{b.className='preview-bg-btn px-1.5 py-0.5 text-[10px] rounded bg-gray-700 text-gray-300';});
+btn.className='preview-bg-btn px-1.5 py-0.5 text-[10px] rounded bg-indigo-600 text-white';
+const stage=document.getElementById('previewStage');
+stage.classList.remove('checkerboard-sm');stage.style.backgroundColor='';
+if(btn.dataset.bg==='checker'){stage.classList.add('checkerboard-sm');}
+else if(btn.dataset.bg==='grass'){stage.style.backgroundColor='#4ade80';}
+else if(btn.dataset.bg==='dark'){stage.style.backgroundColor='#0f172a';}
+});
+});
+document.getElementById('openExportBtn').addEventListener('click',()=>{updateExportPreview();document.getElementById('exportModal').classList.remove('hidden');});
+document.getElementById('closeExportBtn').addEventListener('click',()=>{document.getElementById('exportModal').classList.add('hidden');});
+document.getElementById('exportScaleSelect').addEventListener('change',updateExportPreview);
+document.getElementById('trimTransparentCheck').addEventListener('change',updateExportPreview);
+document.getElementById('downloadPngBtn').addEventListener('click',()=>{
+const scale=parseInt(document.getElementById('exportScaleSelect').value,10);
+const trim=document.getElementById('trimTransparentCheck').checked;
+const result=generateDataURL(scale,trim);
+const link=document.createElement('a');
+const safeName=(state.title.trim()||'pixel_art').replace(/[\\/:*?"<>|]/g,'_');
+link.download=`${safeName}_${result.width}x${result.height}.png`;
+link.href=result.dataUrl;link.click();
+document.getElementById('exportModal').classList.add('hidden');
+showToast('背景透過PNGを保存しました！');
+});
+window.addEventListener('resize',()=>{if(!document.getElementById('editorScreen').classList.contains('hidden')){resizeCanvasDisplay();}});
+}
+window.addEventListener('DOMContentLoaded',init);
+  </script>
+</body>
+</html>
