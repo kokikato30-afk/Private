@@ -7,7 +7,7 @@
   <title>PIXEL NOTE - ドット絵エディター</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Inter:wght@400;600;700&amp;display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;600;700&display=swap');
 
     body {
       font-family: 'Inter', sans-serif;
@@ -129,90 +129,366 @@
         </svg>
       </div>
 
-      <!-- ==================== 5. お手本サンプル12種モーダル ==================== -->
-      <div id="samplesModal"
-        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div
-          class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-          <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-amber-400 text-lg">★</span>
-              <h3 class="font-bold text-base text-white">お手本サンプル集（全12種類）</h3>
-            </div>
-            <button id="closeSamplesBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
-              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+      <p class="font-pixel text-indigo-400 text-sm tracking-widest mb-2">8-BIT & 16-BIT SPRITE MAKER</p>
+      <h1 class="font-pixel text-4xl sm:text-5xl text-white tracking-wider mb-3 drop-shadow-[0_4px_0_#312e81]">
+        PIXEL NOTE
+      </h1>
+      <p class="text-xs sm:text-sm text-gray-400 mb-10 leading-relaxed font-pixel">
+        ゲームにそのまま使える透過ドット絵エディター<br>
+        描いた作品は自動でマイギャラリーに保存されます
+      </p>
+
+      <button id="startAppBtn" class="pixel-btn font-pixel w-64 py-4 bg-indigo-600 hover:bg-indigo-500 text-white text-lg tracking-widest border-2 border-indigo-300 cursor-pointer flex items-center justify-center gap-3">
+        <span>▶ ギャラリーをひらく</span>
+      </button>
+
+      <div class="mt-10 text-[11px] font-pixel text-gray-500 flex items-center gap-4">
+        <span>● 自動上書き保存</span>
+        <span>● 背景完全透過PNG</span>
+        <span>● お手本12種収録</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ibisPaint X風 マイギャラリー画面 ==================== -->
+  <section id="galleryScreen" class="fixed inset-0 z-30 bg-[#121216] hidden flex flex-col">
+    <!-- ギャラリーヘッダー -->
+    <header class="bg-[#18181f] border-b border-gray-800 px-4 py-3 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <button id="backToTitleBtn" title="タイトルへ戻る" class="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </button>
+        <h2 class="font-pixel text-lg text-white tracking-wide">マイギャラリー</h2>
+        <span id="galleryCountBadge" class="bg-gray-800 text-gray-300 text-xs px-2 py-0.5 rounded-full font-mono">0</span>
+      </div>
+
+      <!-- お手本サンプル12種を見るボタン -->
+      <button id="openSamplesBtn" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+        <span>★ お手本サンプル (12種)</span>
+      </button>
+    </header>
+
+    <!-- ギャラリー作品一覧グリッド -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+      <div class="max-w-5xl mx-auto">
+        <div id="emptyGalleryState" class="hidden flex flex-col items-center justify-center py-20 text-center">
+          <div
+            class="w-16 h-16 rounded-2xl bg-[#1e1e26] border border-gray-800 flex items-center justify-center mb-4 text-gray-500">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
           </div>
-          <div class="p-5 overflow-y-auto flex-1">
-            <p class="text-xs text-gray-400 mb-4">気になるサンプルを選ぶと、新しい作品としてマイギャラリーに追加され、そのまま編集や透過PNG書き出しができます。</p>
-            <div id="samplesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              <!-- 12種のサンプルがここに入ります -->
-            </div>
-          </div>
+          <p class="font-pixel text-base text-gray-300 mb-1">まだ作品がありません</p>
+          <p class="text-xs text-gray-500 mb-6">右下の「＋」ボタンから新しいキャンバスを作成するか、<br>右上の「お手本サンプル」からドット絵を読み込めます。</p>
+        </div>
+
+        <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <!-- 作品カードが動的に入ります -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ibisPaint X風 右下フローティング新規作成「＋」ボタン -->
+    <button id="fabNewCanvasBtn" title="新規キャンバス作成" class="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-[0_6px_20px_rgba(99,102,241,0.6)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95 z-30">
+      <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+    </button>
+  </section>
+
+  <!-- ==================== 3. エディター画面 ==================== -->
+  <div id="editorScreen" class="h-screen flex flex-col overflow-hidden hidden">
+    <!-- ヘッダー -->
+    <header
+      class="bg-[#18181f] border-b border-gray-800 px-3 sm:px-4 py-2.5 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <!-- ibisPaint風 ギャラリーへ戻るボタン -->
+        <button id="backToGalleryBtn" class="bg-[#24242f] hover:bg-[#2f2f3d] text-gray-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 border border-gray-700 transition">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>マイギャラリー</span>
+        </button>
+
+        <div class="hidden sm:block h-5 w-[1px] bg-gray-700"></div>
+
+        <div class="flex items-center gap-2">
+          <span id="saveStatus" class="text-[11px] text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+          保存済み
+          </span>
         </div>
       </div>
 
-      <!-- ==================== 6. 透過PNG書き出しモーダル ==================== -->
-      <div id="exportModal"
-        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <!-- 中央：作品タイトル & サイズ表示 -->
+      <div class="hidden md:flex items-center gap-2.5">
+        <input type="text" id="artTitleInput" value="無題のドット絵" placeholder="作品タイトル..."
+          class="bg-[#22222c] border border-gray-700 rounded-md px-3 py-1 text-sm text-white focus:outline-none focus:border-indigo-500 w-48 transition">
+        <span id="canvasSizeBadge" class="bg-[#22222c] border border-gray-700 rounded-md px-2.5 py-1 text-xs font-mono text-gray-300">
+          16 x 16 px
+        </span>
+      </div>
+
+      <!-- 右側：透過書き出しボタン -->
+      <div class="flex items-center gap-2">
+        <button id="openExportBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>透過PNG保存</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- モバイル用サブバー -->
+    <div
+      class="md:hidden bg-[#1c1c24] border-b border-gray-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+      <input type="text" id="artTitleInputMobile" value="無題のドット絵" placeholder="作品タイトル..."
+        class="bg-[#252530] border border-gray-700 rounded px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 flex-1">
+      <span id="canvasSizeBadgeMobile" class="bg-[#252530] border border-gray-700 rounded px-2 py-1 text-xs font-mono text-gray-300">
+        16x16
+      </span>
+    </div>
+
+    <!-- メインワークスペース -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- 左ツールバー -->
+      <aside
+        class="bg-[#18181f] border-b lg:border-b-0 lg:border-r border-gray-800 p-2 lg:w-16 flex lg:flex-col items-center justify-between lg:justify-start gap-1.5 shrink-0 overflow-x-auto z-10">
+        <div class="flex lg:flex-col items-center gap-1.5">
+          <button data-tool="pen" title="ペン (P)" class="tool-btn active w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </button>
+
+          <button data-tool="eraser" title="消しゴム / 透過 (E)" class="tool-btn w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+
+          <button data-tool="fill" title="塗りつぶし (G)" class="tool-btn w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          </button>
+
+          <button data-tool="eyedropper" title="スポイト (I)" class="tool-btn w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          </button>
+        </div>
+
+        <div class="h-6 w-[1px] lg:h-[1px] lg:w-8 bg-gray-700 mx-1 lg:my-1"></div>
+
+        <div class="flex lg:flex-col items-center gap-1.5">
+          <button id="mirrorToggleBtn" title="左右対称モード (M)" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition border border-transparent">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </button>
+
+          <button id="gridToggleBtn" title="グリッド線表示切替" class="w-10 h-10 rounded-lg flex items-center justify-center text-indigo-400 bg-gray-800/70 hover:bg-gray-800 transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 6h16M10 4v16"/></svg>
+          </button>
+
+          <button id="undoBtn" title="元に戻す (Ctrl+Z)" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition disabled:opacity-30">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          </button>
+
+          <button id="redoBtn" title="やり直す (Ctrl+Y)" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition disabled:opacity-30">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 中央キャンバスエリア -->
+      <main id="canvasContainer"
+        class="flex-1 bg-[#0e0e12] relative flex items-center justify-center p-4 overflow-hidden">
+        <div id="canvasWrapper"
+          class="checkerboard rounded-sm overflow-hidden relative flex items-center justify-center">
+          <canvas id="pixelCanvas"></canvas>
+        </div>
+
         <div
-          class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden">
-          <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
-            <h2 class="font-bold text-base text-white">ゲーム用 透過PNG書き出し</h2>
-            <button id="closeExportBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+          class="absolute bottom-3 left-3 bg-[#18181f]/90 backdrop-blur border border-gray-800 px-3 py-1 rounded-full text-[11px] text-gray-400 flex items-center gap-3 pointer-events-none">
+          <span id="coordDisplay">X: -, Y: -</span>
+          <span id="mirrorIndicator" class="hidden text-indigo-400 font-semibold">● ミラーON</span>
+          <span class="text-gray-500">市松模様＝透明</span>
+        </div>
+
+        <button id="clearCanvasBtn" class="absolute bottom-3 right-3 bg-[#18181f]/90 hover:bg-red-950/80 text-gray-400 hover:text-red-300 border border-gray-800 hover:border-red-800 px-2.5 py-1 rounded text-[11px] transition">
+          すべて透過クリア
+        </button>
+      </main>
+
+      <!-- 右パネル：プレビュー＆カラーパレット -->
+      <aside
+        class="bg-[#18181f] border-t lg:border-t-0 lg:border-l border-gray-800 p-3.5 lg:w-72 flex flex-col gap-4 shrink-0 overflow-y-auto max-h-[38vh] lg:max-h-none z-10">
+        <!-- ゲーム実装プレビュー -->
+        <div class="bg-[#20202a] rounded-xl p-3 border border-gray-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-300">ゲーム実装プレビュー</span>
+            <div class="flex gap-1">
+              <button data-bg="checker" class="preview-bg-btn px-1.5 py-0.5 text-[10px] rounded bg-indigo-600 text-white">透過</button>
+              <button data-bg="grass" class="preview-bg-btn px-1.5 py-0.5 text-[10px] rounded bg-gray-700 text-gray-300">草原</button>
+              <button data-bg="dark" class="preview-bg-btn px-1.5 py-0.5 text-[10px] rounded bg-gray-700 text-gray-300">夜</button>
+            </div>
           </div>
-          <div class="p-5 flex flex-col gap-4">
-            <div class="checkerboard h-40 rounded-xl flex items-center justify-center border border-gray-700 p-4">
-              <img id="exportPreviewImg" alt="Export Preview" class="max-h-full max-w-full object-contain" style="image-rendering: pixelated;">
+          <div id="previewStage"
+            class="checkerboard-sm h-24 rounded-lg flex items-center justify-around border border-gray-700/60 overflow-hidden transition-colors">
+            <div class="flex flex-col items-center gap-1">
+              <canvas id="previewCanvas1x" style="image-rendering: pixelated;"></canvas>
+              <span class="text-[9px] bg-black/60 text-white px-1.5 rounded">1x (原寸)</span>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1.5">出力サイズ倍率（ゲームエンジン向け）</label>
-              <select id="exportScaleSelect" class="w-full bg-[#22222c] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                <option value="1">1倍 (ドット等倍 - Unity / Godot / RPGツクール向け)</option>
-                <option value="4">4倍 (SNSアイコン・資料用)</option>
-                <option value="8" selected>8倍 (くっきり高解像度)</option>
-                <option value="16">16倍 (特大サイズ)</option>
-              </select>
-              <p id="exportDimensionsInfo" class="text-[11px] text-indigo-400 mt-1">出力解像度: 128 x 128 px（背景完全透過）</p>
+            <div class="flex flex-col items-center gap-1">
+              <canvas id="previewCanvas3x" style="image-rendering: pixelated;"></canvas>
+              <span class="text-[9px] bg-black/60 text-white px-1.5 rounded">拡大表示</span>
             </div>
-            <label class="flex items-center gap-2.5 cursor-pointer bg-[#22222c] p-3 rounded-lg border border-gray-800">
-              <input type="checkbox" id="trimTransparentCheck" class="w-4 h-4 accent-indigo-600 rounded">
-              <div>
-                <div class="text-xs font-semibold text-gray-200">周囲の透明余白を自動カット</div>
-                <div class="text-[10px] text-gray-400">キャラクターの当たり判定に合わせやすくなります</div>
-              </div>
+          </div>
+        </div>
+
+        <!-- カラーピッカー -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-300">カラー選択</span>
+            <span id="currentHexText" class="text-xs font-mono text-gray-400">#FF004D</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="relative w-11 h-10 rounded-lg overflow-hidden border-2 border-gray-600 cursor-pointer shrink-0 shadow-inner">
+              <input type="color" id="colorPickerInput" value="#ff004d" class="opacity-0 w-full h-full cursor-pointer absolute inset-0">
+              <div id="currentColorPreview" class="w-full h-full" style="background-color: #ff004d;"></div>
             </label>
-            <button id="downloadPngBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>透過PNGをダウンロード</span>
+            <button id="selectTransparentBtn" class="flex-1 h-10 rounded-lg border border-gray-700 hover:border-indigo-500 bg-[#22222c] flex items-center justify-center gap-2 text-xs text-gray-200 transition">
+              <span class="w-4 h-4 rounded checkerboard-sm border border-gray-500 inline-block"></span>
+              <span>透明色 (消す)</span>
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- 確認ダイアログ -->
-      <div id="confirmModal"
-        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-[#18181f] border border-gray-700 rounded-xl w-full max-w-sm p-5 shadow-2xl">
-          <h3 id="confirmTitle" class="font-bold text-white text-base mb-2">確認</h3>
-          <p id="confirmMessage" class="text-xs text-gray-300 mb-5 leading-relaxed">本当に実行しますか？</p>
-          <div class="flex justify-end gap-2">
-            <button id="confirmCancelBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">キャンセル</button>
-            <button id="confirmOkBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-500">実行する</button>
+        <!-- ゲーム用パレット -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-300">ゲーム用パレット</span>
+            <select id="palettePresetSelect" class="bg-[#22222c] border border-gray-700 rounded px-2 py-0.5 text-[11px] text-gray-300 focus:outline-none">
+              <option value="pico8">PICO-8 (定番16色)</option>
+              <option value="pastel">パステル・かわいい</option>
+              <option value="gameboy">レトロ・アクション</option>
+              <option value="rpg">RPGアイテム・自然</option>
+            </select>
+          </div>
+          <div id="paletteGrid" class="grid grid-cols-8 gap-1.5 p-2 bg-[#20202a] rounded-xl border border-gray-800/80">
           </div>
         </div>
-      </div>
+      </aside>
+    </div>
+  </div>
 
-      <!-- トースト通知 -->
-      <div id="toast"
-        class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-gray-900 border border-indigo-500/60 text-white px-4 py-2 rounded-full text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-        通知メッセージ
+  <!-- ==================== 4. 新規キャンバス作成モーダル (ibisPaint風) ==================== -->
+  <div id="newCanvasModal"
+    class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-sm flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">新規キャンバス作成</h3>
+        <button id="closeNewModalBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1.5">作品タイトル</label>
+          <input type="text" id="newWorkTitleInput" value="無題のドット絵" class="w-full bg-[#22222c] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 mb-1.5">キャンバスサイズ選択</label>
+          <div class="grid grid-cols-3 gap-2" id="sizeOptionGrid">
+            <button type="button" data-size="8" class="size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500">8 x 8</button>
+            <button type="button" data-size="16" class="size-opt-btn py-2.5 rounded-lg border-2 border-indigo-500 bg-indigo-600/20 text-xs font-mono font-bold text-white">16 x 16</button>
+            <button type="button" data-size="24" class="size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500">24 x 24</button>
+            <button type="button" data-size="32" class="size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500">32 x 32</button>
+            <button type="button" data-size="48" class="size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500">48 x 48</button>
+            <button type="button" data-size="64" class="size-opt-btn py-2.5 rounded-lg border border-gray-700 bg-[#22222c] text-xs font-mono text-gray-300 hover:border-indigo-500">64 x 64</button>
+          </div>
+        </div>
+        <button id="confirmCreateNewBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition mt-1">
+          OK（キャンバスを開く）
+        </button>
+      </div>
+    </div>
+  </div>
 
-      <script>
-        const STORAGE_KEY_WORKS='pixel_note_gallery_v2';
+  <!-- ==================== 5. お手本サンプル12種モーダル ==================== -->
+  <div id="samplesModal"
+    class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-lg">★</span>
+          <h3 class="font-bold text-base text-white">お手本サンプル集（全12種類）</h3>
+        </div>
+        <button id="closeSamplesBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1">
+        <p class="text-xs text-gray-400 mb-4">気になるサンプルを選ぶと、新しい作品としてマイギャラリーに追加され、そのまま編集や透過PNG書き出しができます。</p>
+        <div id="samplesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <!-- 12種のサンプルがここに入ります -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 透過PNG書き出しモーダル ==================== -->
+  <div id="exportModal"
+    class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-[#18181f] border border-gray-700 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+        <h2 class="font-bold text-base text-white">ゲーム用 透過PNG書き出し</h2>
+        <button id="closeExportBtn" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-4">
+        <div class="checkerboard h-40 rounded-xl flex items-center justify-center border border-gray-700 p-4">
+          <img id="exportPreviewImg" alt="Export Preview" class="max-h-full max-w-full object-contain" style="image-rendering: pixelated;">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">出力サイズ倍率（ゲームエンジン向け）</label>
+          <select id="exportScaleSelect" class="w-full bg-[#22222c] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="1">1倍 (ドット等倍 - Unity / Godot / RPGツクール向け)</option>
+            <option value="4">4倍 (SNSアイコン・資料用)</option>
+            <option value="8" selected>8倍 (くっきり高解像度)</option>
+            <option value="16">16倍 (特大サイズ)</option>
+          </select>
+          <p id="exportDimensionsInfo" class="text-[11px] text-indigo-400 mt-1">出力解像度: 128 x 128 px（背景完全透過）</p>
+        </div>
+        <label class="flex items-center gap-2.5 cursor-pointer bg-[#22222c] p-3 rounded-lg border border-gray-800">
+          <input type="checkbox" id="trimTransparentCheck" class="w-4 h-4 accent-indigo-600 rounded">
+          <div>
+            <div class="text-xs font-semibold text-gray-200">周囲の透明余白を自動カット</div>
+            <div class="text-[10px] text-gray-400">キャラクターの当たり判定に合わせやすくなります</div>
+          </div>
+        </label>
+        <button id="downloadPngBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>透過PNGをダウンロード</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認ダイアログ -->
+  <div id="confirmModal"
+    class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#18181f] border border-gray-700 rounded-xl w-full max-w-sm p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="font-bold text-white text-base mb-2">確認</h3>
+      <p id="confirmMessage" class="text-xs text-gray-300 mb-5 leading-relaxed">本当に実行しますか？</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">キャンセル</button>
+        <button id="confirmOkBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-500">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast"
+    class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-gray-900 border border-indigo-500/60 text-white px-4 py-2 rounded-full text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    通知メッセージ
+  </div>
+
+  <script>
+    const STORAGE_KEY_WORKS='pixel_note_gallery_v2';
 const PALETTES={
 pico8:['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'],
 pastel:['#2b2d42','#8d99ae','#edf2f4','#ffffff','#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#ff8fa3','#ffb3c1','#fb6f92','#ffe5ec'],
@@ -233,7 +509,6 @@ const SAMPLE_SPRITES=[
 {title:'黄金のカギ',size:16,map:{'.':null,'k':'#141013','y':'#FFEC27','o':'#FFA300','w':'#FFFFFF'},rows:['................','.....kkkkkk.....','....kyyyyyyk....','...kywkkkkoyk...','...kyk....kyk...','...kywkkkkoyk...','....kyyyyyyk....','......kyyk......','......kyok......','......kyyyk.....','......kyok......','......kyyyk.....','......kyok......','......kkkk......','................','................']},
 {title:'ファイア',size:16,map:{'.':null,'k':'#141013','r':'#FF004D','o':'#FFA300','y':'#FFEC27','w':'#FFFFFF'},rows:['.......kk.......','......krrk......','.....krrrrk.....','....krrrrrrk....','...krrroorrrk...','..krrroooorrrk..','..krrooyyoorrk..','.krrrooyyyoorrk.','.krrooywyyoorrk.','.krrooywyyoorrk.','..krrooyyoorrk..','..krrroooorrrk..','...krrrrrrrrk...','....kkkkkkkk....','................','................']}
 ];
-
 let state={id:null,title:'無題のドット絵',gridSize:16,pixels:[],currentColor:'#FF004D',currentTool:'pen',isMirror:false,showGrid:true,history:[],historyIndex:-1,isDrawing:false,selectedNewSize:16};
 const canvas=document.getElementById('pixelCanvas'),ctx=canvas.getContext('2d'),preview1x=document.getElementById('previewCanvas1x'),preview3x=document.getElementById('previewCanvas3x'),saveStatus=document.getElementById('saveStatus'),titleInput=document.getElementById('artTitleInput'),titleInputMobile=document.getElementById('artTitleInputMobile');
 let autoSaveTimer=null;
@@ -330,7 +605,6 @@ canvas.width=finalSize;
 canvas.height=finalSize;
 renderCanvas();
 }
-
 function renderAll(){renderCanvas();renderPreviews();}
 function renderCanvas(){
 const size=state.gridSize,cellSize=canvas.width/size;
@@ -442,7 +716,6 @@ btn.addEventListener('click',()=>selectColor(hex));
 grid.appendChild(btn);
 });
 }
-
 function generateDataURLFromPixels(pixelsArr,size,scale=1,trimTransparent=false){
 let minX=0,minY=0,maxX=size-1,maxY=size-1;
 if(trimTransparent){
@@ -498,23 +771,6 @@ updateGalleryBadge();renderGallery();showToast('作品を削除しました');
 grid.appendChild(card);
 });
 }
-
-document.getElementById('closeExportBtn').addEventListener('click',()=>{document.getElementById('exportModal').classList.add('hidden');});
-document.getElementById('exportScaleSelect').addEventListener('change',updateExportPreview);
-document.getElementById('trimTransparentCheck').addEventListener('change',updateExportPreview);
-document.getElementById('downloadPngBtn').addEventListener('click',()=>{
-const scale=parseInt(document.getElementById('exportScaleSelect').value,10);
-const trim=document.getElementById('trimTransparentCheck').checked;
-const result=generateDataURL(scale,trim);
-const link=document.createElement('a');
-const safeName=(state.title.trim()||'pixel_art').replace(/[\\/:*?"<>|]/g,'_');
-link.download=`${safeName}_${result.width}x${result.height}.png`;
-link.href=result.dataUrl;link.click();
-document.getElementById('exportModal').classList.add('hidden');
-showToast('背景透過PNGを保存しました！');
-});
-window.addEventListener('resize',()=>{if(!document.getElementById('editorScreen').classList.contains('hidden')){resizeCanvasDisplay();}});
-
 function parseSamplePixels(sample){
 const pixels=new Array(sample.size*sample.size).fill(null);
 for(let y=0;y<sample.size;y++){const row=sample.rows[y]||'';for(let x=0;x<sample.size;x++){const ch=row[x]||'.';pixels[y*sample.size+x]=sample.map[ch]||null;}}
@@ -657,4 +913,5 @@ window.addEventListener('resize',()=>{if(!document.getElementById('editorScreen'
 window.addEventListener('DOMContentLoaded',init);
   </script>
 </body>
+
 </html>
