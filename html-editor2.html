@@ -1,0 +1,2006 @@
+
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>html editor</title>
+  <style>
+    /* ==========================================================================
+       CSS Variables & Theme Definitions
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      --header-height: 44px;
+      --sidebar-width: 240px;
+      --transition-speed: 0.15s;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #18181b;
+      --bg-secondary: #121214;
+      --bg-tertiary: #222226;
+      --bg-hover: #2c2c32;
+      --bg-active: #34343c;
+      --border-color: #2e2e34;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-color: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger-color: #ef4444;
+      --html-color: #f97316;
+      --css-color: #38bdf8;
+      --js-color: #eab308;
+      --folder-color: #a1a1aa;
+      --gutter-bg: #151518;
+      --resizer-hover: #3b82f6;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f4f4f5;
+      --bg-tertiary: #e4e4e7;
+      --bg-hover: #e4e4e7;
+      --bg-active: #d4d4d8;
+      --border-color: #d4d4d8;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent-color: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger-color: #dc2626;
+      --html-color: #ea580c;
+      --css-color: #0284c7;
+      --js-color: #ca8a04;
+      --folder-color: #52525b;
+      --gutter-bg: #f8f8f9;
+      --resizer-hover: #2563eb;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ==========================================================================
+       Base & Reset
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 13px;
+      user-select: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       Header
+       ========================================================================== */
+    .app-header {
+      height: var(--header-height);
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 12px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      transition: background-color var(--transition-speed), color var(--transition-speed);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.active {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.primary {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .icon-btn.primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 3px;
+      background-color: var(--bg-tertiary);
+    }
+
+    /* ==========================================================================
+       Main Workspace (3-Pane Layout)
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      height: calc(100% - var(--header-height));
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Resizers */
+    .resizer {
+      width: 4px;
+      background-color: var(--border-color);
+      cursor: col-resize;
+      transition: background-color var(--transition-speed);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background-color: var(--resizer-hover);
+    }
+
+    .resizer.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Left Pane: Sidebar (File Explorer)
+       ========================================================================== */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: 160px;
+      max-width: 500px;
+      background-color: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar.hidden {
+      display: none;
+    }
+
+    .pane-header {
+      height: 34px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .mini-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .file-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 26px;
+      padding-right: 8px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    .tree-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .tree-item.selected {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .tree-item.drag-over {
+      outline: 1px dashed var(--accent-color);
+      background-color: var(--bg-hover);
+    }
+
+    .tree-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      flex: 1;
+      height: 100%;
+    }
+
+    .tree-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-item-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tree-item:hover .tree-item-actions {
+      display: flex;
+    }
+
+    .tree-action-btn {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      color: var(--text-secondary);
+    }
+
+    .tree-action-btn:hover {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .tree-action-btn.delete:hover {
+      color: var(--danger-color);
+    }
+
+    .file-badge {
+      font-size: 9px;
+      font-weight: 700;
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .badge-html { color: var(--html-color); }
+    .badge-css { color: var(--css-color); }
+    .badge-js { color: var(--js-color); }
+
+    /* ==========================================================================
+       Middle Pane: Code Space
+       ========================================================================== */
+    .editor-pane {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-primary);
+      overflow: hidden;
+    }
+
+    .tabs-bar {
+      height: 34px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .tab-item {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .tab-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .tab-item.active {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border-top: 2px solid var(--accent-color);
+    }
+
+    .tab-close {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      opacity: 0.7;
+    }
+
+    .tab-close:hover {
+      opacity: 1;
+      background-color: var(--bg-tertiary);
+    }
+
+    .editor-toolbar {
+      height: 28px;
+      padding: 0 12px;
+      background-color: var(--bg-primary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .editor-container {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 46px;
+      padding: 12px 8px 12px 0;
+      background-color: var(--gutter-bg);
+      border-right: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: right;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      border: none;
+      outline: none;
+      resize: none;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      user-select: text;
+    }
+
+    .empty-editor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       Right Pane: Preview
+       ========================================================================== */
+    .preview-pane {
+      width: 42%;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-primary);
+      flex-shrink: 0;
+    }
+
+    .preview-pane.hidden {
+      display: none;
+    }
+
+    .preview-bar {
+      height: 34px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .url-box {
+      flex: 1;
+      height: 24px;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .url-input {
+      flex: 1;
+      width: 100%;
+      font-size: 12px;
+      color: var(--text-primary);
+      user-select: text;
+    }
+
+    .preview-frame-wrapper {
+      flex: 1;
+      position: relative;
+      background-color: #ffffff;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background-color: #ffffff;
+    }
+
+    /* Overlay during resizing so iframe doesn't capture mouse events */
+    .iframe-shield {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+    }
+
+    .iframe-shield.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       Custom Modal & Toast (No alert/emoji)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .modal-input, .modal-select {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-primary);
+      user-select: text;
+    }
+
+    .modal-input:focus, .modal-select:focus {
+      border-color: var(--accent-color);
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 4px;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn.primary {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn.danger {
+      background-color: var(--danger-color);
+      border-color: var(--danger-color);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       Responsive Adjustments
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        box-shadow: var(--shadow);
+      }
+      .preview-pane {
+        width: 50%;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="icon-btn active" id="toggleSidebarBtn" title="サイドバーの表示/非表示">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+        <span class="hide-mobile">サイドバー</span>
+      </button>
+
+      <div class="app-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <span>html editor</span>
+      </div>
+
+      <span class="status-badge" id="saveStatus">保存済み</span>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" id="autoRunBtn" title="自動プレビュー更新の切替">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span id="autoRunLabel">自動更新: ON</span>
+      </button>
+
+      <button class="icon-btn" id="themeToggleBtn" title="ダーク/ライトモード切替">
+        <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="hide-mobile" id="themeLabel">ライト</span>
+      </button>
+
+      <button class="icon-btn active" id="togglePreviewBtn" title="プレビューの表示/非表示">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="15" y1="3" x2="15" y2="21"></line>
+        </svg>
+        <span class="hide-mobile">プレビュー</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Pane Workspace -->
+  <main class="workspace" id="workspace">
+
+    <!-- 1. Left Sidebar: File & Folder Tree -->
+    <aside class="sidebar" id="sidebarPane">
+      <div class="pane-header">
+        <span>エクスプローラー</span>
+        <div class="pane-actions">
+          <button class="mini-btn" id="newFileBtn" title="新規ファイル作成">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </button>
+          <button class="mini-btn" id="newFolderBtn" title="新規フォルダ作成">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              <line x1="12" y1="11" x2="12" y2="17"></line>
+              <line x1="9" y1="14" x2="15" y2="14"></line>
+            </svg>
+          </button>
+          <button class="mini-btn" id="resetProjectBtn" title="初期テンプレートに戻す">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="file-tree" id="fileTree"></div>
+    </aside>
+
+    <!-- Resizer 1 -->
+    <div class="resizer" id="resizerLeft"></div>
+
+    <!-- 2. Middle Pane: Code Space -->
+    <section class="editor-pane" id="editorPane">
+      <div class="tabs-bar" id="tabsBar"></div>
+
+      <div class="editor-toolbar" id="editorToolbar">
+        <span id="currentFilePath">ファイル未選択</span>
+        <span id="cursorPosition">行 1, 列 1</span>
+      </div>
+
+      <div class="editor-container" id="editorContainer">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea class="code-textarea" id="codeTextarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+
+      <div class="empty-editor" id="emptyEditor" style="display: none;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+          <polyline points="13 2 13 9 20 9"></polyline>
+        </svg>
+        <span>左のサイドバーからファイルを選択するか、新規作成してください</span>
+      </div>
+    </section>
+
+    <!-- Resizer 2 -->
+    <div class="resizer" id="resizerRight"></div>
+
+    <!-- 3. Right Pane: Preview -->
+    <section class="preview-pane" id="previewPane">
+      <div class="preview-bar">
+        <button class="mini-btn" id="previewBackBtn" title="戻る">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <button class="mini-btn" id="previewForwardBtn" title="進む">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+        <button class="mini-btn" id="previewRefreshBtn" title="プレビューを再読み込み">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+
+        <div class="url-box">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <input type="text" class="url-input" id="previewUrlInput" placeholder="index.html または https://example.com" title="プロジェクト内HTMLパス または 外部URLを入力してEnter">
+        </div>
+
+        <button class="mini-btn" id="openNewTabBtn" title="新しいブラウザタブで開く">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="preview-frame-wrapper">
+        <div class="iframe-shield" id="iframeShield"></div>
+        <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Modal Dialog -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle">ダイアログ</span>
+        <button class="mini-btn" id="modalCloseBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       Application State & Persistence
+       ========================================================================== */
+    const STORAGE_KEY = 'html_editor_workspace_v1';
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'file-index',
+        name: 'index.html',
+        type: 'file',
+        parentId: null,
+        content: `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>サンプルページ</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="card">
+    <h1>html editor へようこそ</h1>
+    <p>左のサイドバーから HTML / CSS / JS ファイルやフォルダを自由に作成・編集できます。</p>
+    <div class="actions">
+      <button id="countBtn">クリック数: 0</button>
+      <a href="about.html" class="link-btn">別ページ (about.html) へ移動</a>
+    </div>
+  </div>
+  <script src="scripts/app.js"><\/script>
+</body>
+</html>`
+      },
+      {
+        id: 'file-about',
+        name: 'about.html',
+        type: 'file',
+        parentId: null,
+        content: `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Aboutページ</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="card">
+    <h1>別ページのプレビュー</h1>
+    <p>プロジェクト内の別HTMLファイルへのリンク移動や、上部のURLバーからの直接移動に対応しています。</p>
+    <div class="actions">
+      <a href="index.html" class="link-btn">index.html に戻る</a>
+    </div>
+  </div>
+</body>
+</html>`
+      },
+      {
+        id: 'folder-styles',
+        name: 'styles',
+        type: 'folder',
+        parentId: null,
+        expanded: true
+      },
+      {
+        id: 'file-css',
+        name: 'main.css',
+        type: 'file',
+        parentId: 'folder-styles',
+        content: `body {
+  font-family: sans-serif;
+  background-color: #f4f4f5;
+  color: #18181b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+p {
+  color: #52525b;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button, .link-btn {
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.link-btn {
+  background: transparent;
+  color: #2563eb;
+}`
+      },
+      {
+        id: 'folder-scripts',
+        name: 'scripts',
+        type: 'folder',
+        parentId: null,
+        expanded: true
+      },
+      {
+        id: 'file-js',
+        name: 'app.js',
+        type: 'file',
+        parentId: 'folder-scripts',
+        content: `const btn = document.getElementById('countBtn');
+let count = 0;
+
+if (btn) {
+  btn.addEventListener('click', () => {
+    count++;
+    btn.textContent = 'クリック数: ' + count;
+  });
+}`
+      }
+    ];
+
+    let state = {
+      items: [],
+      openTabs: [],
+      activeFileId: null,
+      selectedFolderId: null,
+      theme: 'dark',
+      sidebarVisible: true,
+      previewVisible: true,
+      autoRun: true,
+      sidebarWidth: 240,
+      previewWidthPercent: 42,
+      previewTarget: 'index.html'
+    };
+
+    let previewHistory = [];
+    let previewHistoryIndex = -1;
+    let saveTimeout = null;
+    let previewTimeout = null;
+    let activeBlobUrls = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        } else {
+          state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+          state.openTabs = ['file-index', 'file-css', 'file-js'];
+          state.activeFileId = 'file-index';
+        }
+      } catch (e) {
+        state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        state.openTabs = ['file-index'];
+        state.activeFileId = 'file-index';
+      }
+    }
+
+    function persistState() {
+      const statusEl = document.getElementById('saveStatus');
+      statusEl.textContent = '保存中...';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          statusEl.textContent = '保存済み';
+        } catch (e) {
+          statusEl.textContent = '保存エラー';
+        }
+      }, 250);
+    }
+
+    /* ==========================================================================
+       DOM References
+       ========================================================================== */
+    const sidebarPane = document.getElementById('sidebarPane');
+    const previewPane = document.getElementById('previewPane');
+    const resizerLeft = document.getElementById('resizerLeft');
+    const resizerRight = document.getElementById('resizerRight');
+    const fileTreeEl = document.getElementById('fileTree');
+    const tabsBarEl = document.getElementById('tabsBar');
+    const codeTextarea = document.getElementById('codeTextarea');
+    const lineNumbersEl = document.getElementById('lineNumbers');
+    const editorContainer = document.getElementById('editorContainer');
+    const emptyEditor = document.getElementById('emptyEditor');
+    const currentFilePathEl = document.getElementById('currentFilePath');
+    const cursorPositionEl = document.getElementById('cursorPosition');
+    const previewIframe = document.getElementById('previewIframe');
+    const previewUrlInput = document.getElementById('previewUrlInput');
+
+    /* ==========================================================================
+       Path & File Helpers
+       ========================================================================== */
+    function generateId(prefix) {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function getItemById(id) {
+      return state.items.find(item => item.id === id) || null;
+    }
+
+    function getItemPath(id) {
+      const parts = [];
+      let curr = getItemById(id);
+      while (curr) {
+        parts.unshift(curr.name);
+        curr = curr.parentId ? getItemById(curr.parentId) : null;
+      }
+      return parts.join('/');
+    }
+
+    function findFileByPath(path) {
+      const clean = path.replace(/^\.?\//, '').split('#')[0].split('?')[0];
+      return state.items.find(item => item.type === 'file' && getItemPath(item.id) === clean) || null;
+    }
+
+    function resolveRelativePath(baseHtmlPath, relPath) {
+      if (!relPath) return '';
+      if (/^(https?:|data:|blob:|mailto:|tel:|#)/i.test(relPath)) return relPath;
+      if (relPath.startsWith('/')) return relPath.slice(1);
+
+      const baseParts = baseHtmlPath.split('/');
+      baseParts.pop(); // remove filename
+      const relParts = relPath.split('/');
+
+      for (const part of relParts) {
+        if (part === '.' || part === '') continue;
+        if (part === '..') {
+          baseParts.pop();
+        } else {
+          baseParts.push(part);
+        }
+      }
+      return baseParts.join('/');
+    }
+
+    function getFileExtension(name) {
+      const idx = name.lastIndexOf('.');
+      return idx !== -1 ? name.slice(idx + 1).toLowerCase() : '';
+    }
+
+    function getBadgeInfo(name) {
+      const ext = getFileExtension(name);
+      if (ext === 'html' || ext === 'htm') return { label: 'H', cls: 'badge-html' };
+      if (ext === 'css') return { label: 'C', cls: 'badge-css' };
+      if (ext === 'js') return { label: 'J', cls: 'badge-js' };
+      return { label: 'F', cls: '' };
+    }
+
+    function getDescendantIds(folderId) {
+      let ids = [];
+      const children = state.items.filter(i => i.parentId === folderId);
+      for (const child of children) {
+        ids.push(child.id);
+        if (child.type === 'folder') {
+          ids = ids.concat(getDescendantIds(child.id));
+        }
+      }
+      return ids;
+    }
+
+    /* ==========================================================================
+       Theme & Layout Controls
+       ========================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      const label = document.getElementById('themeLabel');
+      if (state.theme === 'dark') {
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+        label.textContent = 'ライト';
+      } else {
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+        label.textContent = 'ダーク';
+      }
+    }
+
+    function applyLayout() {
+      const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+      const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+
+      if (state.sidebarVisible) {
+        sidebarPane.classList.remove('hidden');
+        resizerLeft.classList.remove('hidden');
+        sidebarPane.style.width = state.sidebarWidth + 'px';
+        toggleSidebarBtn.classList.add('active');
+      } else {
+        sidebarPane.classList.add('hidden');
+        resizerLeft.classList.add('hidden');
+        toggleSidebarBtn.classList.remove('active');
+      }
+
+      if (state.previewVisible) {
+        previewPane.classList.remove('hidden');
+        resizerRight.classList.remove('hidden');
+        previewPane.style.width = state.previewWidthPercent + '%';
+        togglePreviewBtn.classList.add('active');
+      } else {
+        previewPane.classList.add('hidden');
+        resizerRight.classList.add('hidden');
+        togglePreviewBtn.classList.remove('active');
+      }
+
+      const autoRunLabel = document.getElementById('autoRunLabel');
+      const autoRunBtn = document.getElementById('autoRunBtn');
+      autoRunLabel.textContent = state.autoRun ? '自動更新: ON' : '自動更新: OFF';
+      autoRunBtn.classList.toggle('active', state.autoRun);
+    }
+
+    /* ==========================================================================
+       Sidebar File Tree Rendering & Drag-and-Drop
+       ========================================================================== */
+    function renderFileTree() {
+      fileTreeEl.innerHTML = '';
+
+      function renderLevel(parentId, depth) {
+        const children = state.items
+          .filter(item => item.parentId === parentId)
+          .sort((a, b) => {
+            if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+            return a.name.localeCompare(b.name);
+          });
+
+        for (const item of children) {
+          const row = document.createElement('div');
+          row.className = 'tree-item';
+          if (item.type === 'file' && item.id === state.activeFileId) {
+            row.classList.add('selected');
+          } else if (item.type === 'folder' && item.id === state.selectedFolderId) {
+            row.classList.add('selected');
+          }
+          row.style.paddingLeft = (10 + depth * 14) + 'px';
+          row.draggable = true;
+
+          // Drag and drop to move files/folders
+          row.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', item.id);
+          });
+          row.addEventListener('dragover', (e) => {
+            if (item.type === 'folder') {
+              e.preventDefault();
+              row.classList.add('drag-over');
+            }
+          });
+          row.addEventListener('dragleave', () => {
+            row.classList.remove('drag-over');
+          });
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            row.classList.remove('drag-over');
+            if (item.type !== 'folder') return;
+            const draggedId = e.dataTransfer.getData('text/plain');
+            if (!draggedId || draggedId === item.id) return;
+            const descendants = getDescendantIds(draggedId);
+            if (descendants.includes(item.id)) return;
+            const draggedItem = getItemById(draggedId);
+            if (draggedItem) {
+              draggedItem.parentId = item.id;
+              item.expanded = true;
+              persistState();
+              renderAll();
+            }
+          });
+
+          const left = document.createElement('div');
+          left.className = 'tree-item-left';
+
+          if (item.type === 'folder') {
+            const arrow = document.createElement('span');
+            arrow.innerHTML = item.expanded
+              ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+              : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+            const folderIcon = document.createElement('span');
+            folderIcon.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+
+            left.appendChild(arrow);
+            left.appendChild(folderIcon);
+          } else {
+            const badge = document.createElement('span');
+            const info = getBadgeInfo(item.name);
+            badge.className = 'file-badge ' + info.cls;
+            badge.textContent = info.label;
+            left.appendChild(badge);
+          }
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'tree-item-name';
+          nameSpan.textContent = item.name;
+          left.appendChild(nameSpan);
+
+          left.addEventListener('click', () => {
+            if (item.type === 'folder') {
+              item.expanded = !item.expanded;
+              state.selectedFolderId = item.id;
+              persistState();
+              renderFileTree();
+            } else {
+              state.selectedFolderId = item.parentId;
+              openFile(item.id);
+            }
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'tree-item-actions';
+
+          if (item.type === 'folder') {
+            const addFileInFolder = document.createElement('button');
+            addFileInFolder.className = 'tree-action-btn';
+            addFileInFolder.title = 'このフォルダにファイル作成';
+            addFileInFolder.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+            addFileInFolder.addEventListener('click', (e) => {
+              e.stopPropagation();
+              promptCreateItem('file', item.id);
+            });
+            actions.appendChild(addFileInFolder);
+          }
+
+          const renameBtn = document.createElement('button');
+          renameBtn.className = 'tree-action-btn';
+          renameBtn.title = '名前変更';
+          renameBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+          renameBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            promptRenameItem(item.id);
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'tree-action-btn delete';
+          deleteBtn.title = '削除';
+          deleteBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            confirmDeleteItem(item.id);
+          });
+
+          actions.appendChild(renameBtn);
+          actions.appendChild(deleteBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          fileTreeEl.appendChild(row);
+
+          if (item.type === 'folder' && item.expanded) {
+            renderLevel(item.id, depth + 1);
+          }
+        }
+      }
+
+      renderLevel(null, 0);
+
+      // Allow dropping onto root area to move item to root
+      fileTreeEl.ondragover = (e) => {
+        if (e.target === fileTreeEl) e.preventDefault();
+      };
+      fileTreeEl.ondrop = (e) => {
+        if (e.target === fileTreeEl) {
+          e.preventDefault();
+          const draggedId = e.dataTransfer.getData('text/plain');
+          const draggedItem = getItemById(draggedId);
+          if (draggedItem) {
+            draggedItem.parentId = null;
+            persistState();
+            renderAll();
+          }
+        }
+      };
+    }
+
+    /* ==========================================================================
+       Tabs & Code Editor Management
+       ========================================================================== */
+    function openFile(fileId) {
+      const file = getItemById(fileId);
+      if (!file || file.type !== 'file') return;
+
+      if (!state.openTabs.includes(fileId)) {
+        state.openTabs.push(fileId);
+      }
+      state.activeFileId = fileId;
+      persistState();
+      renderAll();
+
+      // If opened file is HTML, switch preview to it automatically
+      if (getFileExtension(file.name) === 'html') {
+        navigatePreview(getItemPath(file.id), true);
+      }
+    }
+
+    function closeTab(fileId) {
+      const idx = state.openTabs.indexOf(fileId);
+      if (idx === -1) return;
+      state.openTabs.splice(idx, 1);
+      if (state.activeFileId === fileId) {
+        state.activeFileId = state.openTabs[idx] || state.openTabs[idx - 1] || null;
+      }
+      persistState();
+      renderAll();
+    }
+
+    function renderTabs() {
+      tabsBarEl.innerHTML = '';
+      state.openTabs = state.openTabs.filter(id => getItemById(id));
+
+      for (const fileId of state.openTabs) {
+        const file = getItemById(fileId);
+        if (!file) continue;
+
+        const tab = document.createElement('div');
+        tab.className = 'tab-item' + (file.id === state.activeFileId ? ' active' : '');
+
+        const badge = document.createElement('span');
+        const info = getBadgeInfo(file.name);
+        badge.className = 'file-badge ' + info.cls;
+        badge.textContent = info.label;
+
+        const title = document.createElement('span');
+        title.textContent = file.name;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'tab-close';
+        closeBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeTab(file.id);
+        });
+
+        tab.appendChild(badge);
+        tab.appendChild(title);
+        tab.appendChild(closeBtn);
+
+        tab.addEventListener('click', () => {
+          state.activeFileId = file.id;
+          persistState();
+          renderAll();
+        });
+
+        tabsBarEl.appendChild(tab);
+      }
+    }
+
+    function renderEditor() {
+      const file = getItemById(state.activeFileId);
+      if (!file || file.type !== 'file') {
+        editorContainer.style.display = 'none';
+        emptyEditor.style.display = 'flex';
+        currentFilePathEl.textContent = 'ファイル未選択';
+        return;
+      }
+
+      editorContainer.style.display = 'flex';
+      emptyEditor.style.display = 'none';
+      currentFilePathEl.textContent = getItemPath(file.id);
+
+      if (codeTextarea.value !== file.content) {
+        codeTextarea.value = file.content;
+      }
+      updateLineNumbers();
+    }
+
+    function updateLineNumbers() {
+      const lines = codeTextarea.value.split('\n').length;
+      let html = '';
+      for (let i = 1; i <= lines; i++) {
+        html += i + '<br>';
+      }
+      lineNumbersEl.innerHTML = html;
+    }
+
+    function updateCursorPosition() {
+      const pos = codeTextarea.selectionStart;
+      const textBefore = codeTextarea.value.slice(0, pos);
+      const lines = textBefore.split('\n');
+      const row = lines.length;
+      const col = lines[lines.length - 1].length + 1;
+      cursorPositionEl.textContent = `行 ${row}, 列 ${col}`;
+    }
+
+    codeTextarea.addEventListener('input', () => {
+      const file = getItemById(state.activeFileId);
+      if (!file) return;
+      file.content = codeTextarea.value;
+      updateLineNumbers();
+      persistState();
+
+      if (state.autoRun) {
+        clearTimeout(previewTimeout);
+        previewTimeout = setTimeout(() => {
+          renderPreview(false);
+        }, 350);
+      }
+    });
+
+    codeTextarea.addEventListener('scroll', () => {
+      lineNumbersEl.scrollTop = codeTextarea.scrollTop;
+    });
+
+    codeTextarea.addEventListener('click', updateCursorPosition);
+    codeTextarea.addEventListener('keyup', updateCursorPosition);
+
+    // Tab indentation support
+    codeTextarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeTextarea.selectionStart;
+        const end = codeTextarea.selectionEnd;
+        const val = codeTextarea.value;
+        codeTextarea.value = val.substring(0, start) + '  ' + val.substring(end);
+        codeTextarea.selectionStart = codeTextarea.selectionEnd = start + 2;
+        codeTextarea.dispatchEvent(new Event('input'));
+      }
+    });
+
+    /* ==========================================================================
+       Multi-Page Preview Engine (Virtual Bundler + External Web Support)
+       ========================================================================== */
+    function cleanupBlobUrls() {
+      activeBlobUrls.forEach(url => URL.revokeObjectURL(url));
+      activeBlobUrls = [];
+    }
+
+    function buildVirtualHtmlDocument(htmlFile) {
+      cleanupBlobUrls();
+      const basePath = getItemPath(htmlFile.id);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlFile.content, 'text/html');
+
+      // Inline linked local CSS files
+      doc.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (href && !/^(https?:|data:|blob:)/i.test(href)) {
+          const resolved = resolveRelativePath(basePath, href);
+          const cssFile = findFileByPath(resolved);
+          if (cssFile) {
+            const styleEl = doc.createElement('style');
+            styleEl.textContent = cssFile.content;
+            link.replaceWith(styleEl);
+          }
+        }
+      });
+
+      // Inline linked local JS files
+      doc.querySelectorAll('script[src]').forEach(script => {
+        const src = script.getAttribute('src');
+        if (src && !/^(https?:|data:|blob:)/i.test(src)) {
+          const resolved = resolveRelativePath(basePath, src);
+          const jsFile = findFileByPath(resolved);
+          if (jsFile) {
+            const inlineScript = doc.createElement('script');
+            if (script.type) inlineScript.type = script.type;
+            inlineScript.textContent = jsFile.content;
+            script.replaceWith(inlineScript);
+          }
+        }
+      });
+
+      // Inject navigation bridge so clicking <a href="..."> inside preview navigates cleanly
+      const bridgeScript = doc.createElement('script');
+      bridgeScript.textContent = `
+        document.addEventListener('click', function(e) {
+          const anchor = e.target.closest('a[href]');
+          if (!anchor) return;
+          const href = anchor.getAttribute('href');
+          if (!href || href.startsWith('#')) return;
+          e.preventDefault();
+          window.parent.postMessage({ type: 'PREVIEW_NAVIGATE', href: href, basePath: ${JSON.stringify(basePath)} }, '*');
+        });
+      `;
+      if (doc.body) {
+        doc.body.appendChild(bridgeScript);
+      } else {
+        doc.documentElement.appendChild(bridgeScript);
+      }
+
+      return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    }
+
+    function navigatePreview(target, pushHistory = true) {
+      const trimmed = (target || '').trim() || 'index.html';
+      state.previewTarget = trimmed;
+      previewUrlInput.value = trimmed;
+      persistState();
+
+      if (pushHistory) {
+        previewHistory = previewHistory.slice(0, previewHistoryIndex + 1);
+        previewHistory.push(trimmed);
+        previewHistoryIndex = previewHistory.length - 1;
+      }
+
+      renderPreview(true);
+    }
+
+    function renderPreview(forceReload = false) {
+      const target = state.previewTarget || 'index.html';
+
+      // External Web Page URL
+      if (/^https?:\/\//i.test(target)) {
+        if (forceReload || previewIframe.src !== target) {
+          previewIframe.removeAttribute('srcdoc');
+          previewIframe.src = target;
+        }
+        return;
+      }
+
+      // Internal Project HTML File
+      const htmlFile = findFileByPath(target);
+      if (htmlFile) {
+        const compiled = buildVirtualHtmlDocument(htmlFile);
+        previewIframe.removeAttribute('src');
+        previewIframe.srcdoc = compiled;
+      } else {
+        previewIframe.removeAttribute('src');
+        previewIframe.srcdoc = `<!DOCTYPE html>
+          <html lang="ja">
+          <head><meta charset="UTF-8"><style>
+            body { font-family: sans-serif; padding: 32px; color: #3f3f46; background: #fafafa; }
+            h2 { font-size: 16px; margin-bottom: 8px; }
+            p { font-size: 13px; color: #71717a; }
+          </style></head>
+          <body>
+            <h2>ページが見つかりません: ${target.replace(/</g, '&lt;')}</h2>
+            <p>サイドバーに該当するHTMLファイルが存在するか確認するか、外部URL (https://...) を入力してください。</p>
+          </body></html>`;
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'PREVIEW_NAVIGATE') {
+        const href = e.data.href;
+        if (/^https?:\/\//i.test(href)) {
+          navigatePreview(href, true);
+        } else {
+          const resolved = resolveRelativePath(e.data.basePath || 'index.html', href);
+          navigatePreview(resolved, true);
+        }
+      }
+    });
+
+    previewUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        let val = previewUrlInput.value.trim();
+        if (val && !val.includes('.') && !/^https?:\/\//i.test(val)) {
+          val += '.html';
+        }
+        navigatePreview(val, true);
+      }
+    });
+
+    document.getElementById('previewRefreshBtn').addEventListener('click', () => {
+      renderPreview(true);
+      showToast('プレビューを更新しました');
+    });
+
+    document.getElementById('previewBackBtn').addEventListener('click', () => {
+      if (previewHistoryIndex > 0) {
+        previewHistoryIndex--;
+        navigatePreview(previewHistory[previewHistoryIndex], false);
+      }
+    });
+
+    document.getElementById('previewForwardBtn').addEventListener('click', () => {
+      if (previewHistoryIndex < previewHistory.length - 1) {
+        previewHistoryIndex++;
+        navigatePreview(previewHistory[previewHistoryIndex], false);
+      }
+    });
+
+    document.getElementById('openNewTabBtn').addEventListener('click', () => {
+      const target = state.previewTarget || 'index.html';
+      if (/^https?:\/\//i.test(target)) {
+        window.open(target, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const htmlFile = findFileByPath(target);
+      if (htmlFile) {
+        const compiled = buildVirtualHtmlDocument(htmlFile);
+        const blob = new Blob([compiled], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('開くHTMLファイルが見つかりません');
+      }
+    });
+
+    /* ==========================================================================
+       Custom Modals (Create / Rename / Delete / Reset)
+       ========================================================================== */
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalFooter = document.getElementById('modalFooter');
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function promptCreateItem(type, defaultParentId = null) {
+      const parentId = defaultParentId !== null ? defaultParentId : state.selectedFolderId;
+      modalTitle.textContent = type === 'file' ? '新規ファイル作成' : '新規フォルダ作成';
+
+      const folders = state.items.filter(i => i.type === 'folder');
+      let folderOptions = `<option value="">/ (ルート)</option>`;
+      for (const f of folders) {
+        const selected = f.id === parentId ? 'selected' : '';
+        folderOptions += `<option value="${f.id}" ${selected}>/${getItemPath(f.id)}</option>`;
+      }
+
+      modalBody.innerHTML = `
+        <label class="modal-label">${type === 'file' ? 'ファイル名 (例: page.html, style.css, main.js)' : 'フォルダ名'}</label>
+        <input type="text" class="modal-input" id="modalNameInput" placeholder="${type === 'file' ? 'new.html' : 'components'}">
+        <label class="modal-label">作成先フォルダ</label>
+        <select class="modal-select" id="modalParentSelect">${folderOptions}</select>
+      `;
+
+      modalFooter.innerHTML = `
+        <button class="btn" id="modalCancelBtn">キャンセル</button>
+        <button class="btn primary" id="modalConfirmBtn">作成</button>
+      `;
+
+      modalBackdrop.classList.add('open');
+      const nameInput = document.getElementById('modalNameInput');
+      const parentSelect = document.getElementById('modalParentSelect');
+      nameInput.focus();
+
+      const submit = () => {
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const targetParentId = parentSelect.value || null;
+
+        const duplicate = state.items.some(i => i.parentId === targetParentId && i.name === name);
+        if (duplicate) {
+          showToast('同じ名前の項目が既に存在します');
+          return;
+        }
+
+        if (targetParentId) {
+          const parentFolder = getItemById(targetParentId);
+          if (parentFolder) parentFolder.expanded = true;
+        }
+
+        if (type === 'folder') {
+          const newFolder = {
+            id: generateId('folder'),
+            name,
+            type: 'folder',
+            parentId: targetParentId,
+            expanded: true
+          };
+          state.items.push(newFolder);
+          state.selectedFolderId = newFolder.id;
+          persistState();
+          renderAll();
+        } else {
+          const ext = getFileExtension(name);
+          let initialContent = '';
+          if (ext === 'html') {
+            initialContent = `<!DOCTYPE html>\n<html lang="ja">\n<head>\n  <meta charset="UTF-8">\n  <title>${name}</title>\n</head>\n<body>\n  \n</body>\n</html>`;
+          }
+          const newFile = {
+            id: generateId('file'),
+            name,
+            type: 'file',
+            parentId: targetParentId,
+            content: initialContent
+          };
+          state.items.push(newFile);
+          openFile(newFile.id);
+        }
+        closeModal();
+      };
+
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', submit);
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+    }
+
+    function promptRenameItem(itemId) {
+      const item = getItemById(itemId);
+      if (!item) return;
+
+      modalTitle.textContent = '名前の変更';
+      modalBody.innerHTML = `
+        <label class="modal-label">新しい名前</label>
+        <input type="text" class="modal-input" id="modalRenameInput" value="${item.name}">
+      `;
+      modalFooter.innerHTML = `
+        <button class="btn" id="modalCancelBtn">キャンセル</button>
+        <button class="btn primary" id="modalConfirmBtn">変更</button>
+      `;
+
+      modalBackdrop.classList.add('open');
+      const input = document.getElementById('modalRenameInput');
+      input.focus();
+      input.select();
+
+      const submit = () => {
+        const newName = input.value.trim();
+        if (!newName || newName === item.name) {
+          closeModal();
+          return;
+        }
+        const duplicate = state.items.some(i => i.parentId === item.parentId && i.name === newName && i.id !== item.id);
+        if (duplicate) {
+          showToast('同じ名前の項目が既に存在します');
+          return;
+        }
+        item.name = newName;
+        persistState();
+        renderAll();
+        if (state.autoRun) renderPreview(false);
+        closeModal();
+      };
+
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', submit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+    }
+
+    function confirmDeleteItem(itemId) {
+      const item = getItemById(itemId);
+      if (!item) return;
+
+      modalTitle.textContent = '削除の確認';
+      modalBody.innerHTML = `
+        <p class="modal-label">「${item.name}」${item.type === 'folder' ? 'とその中身' : ''}を削除しますか？</p>
+      `;
+      modalFooter.innerHTML = `
+        <button class="btn" id="modalCancelBtn">キャンセル</button>
+        <button class="btn danger" id="modalConfirmBtn">削除</button>
+      `;
+
+      modalBackdrop.classList.add('open');
+
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        const toRemove = new Set([item.id]);
+        if (item.type === 'folder') {
+          getDescendantIds(item.id).forEach(id => toRemove.add(id));
+        }
+        state.items = state.items.filter(i => !toRemove.has(i.id));
+        state.openTabs = state.openTabs.filter(id => !toRemove.has(id));
+        if (toRemove.has(state.activeFileId)) {
+          state.activeFileId = state.openTabs[0] || null;
+        }
+        if (toRemove.has(state.selectedFolderId)) {
+          state.selectedFolderId = null;
+        }
+        persistState();
+        renderAll();
+        if (state.autoRun) renderPreview(false);
+        closeModal();
+        showToast('削除しました');
+      });
+    }
+
+    function confirmResetProject() {
+      modalTitle.textContent = '初期テンプレートにリセット';
+      modalBody.innerHTML = `
+        <p class="modal-label">現在のファイル・フォルダをすべて破棄し、初期状態に戻しますか？</p>
+      `;
+      modalFooter.innerHTML = `
+        <button class="btn" id="modalCancelBtn">キャンセル</button>
+        <button class="btn danger" id="modalConfirmBtn">リセット</button>
+      `;
+
+      modalBackdrop.classList.add('open');
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        state.openTabs = ['file-index', 'file-css', 'file-js'];
+        state.activeFileId = 'file-index';
+        state.selectedFolderId = null;
+        persistState();
+        renderAll();
+        navigatePreview('index.html', true);
+        closeModal();
+        showToast('初期テンプレートに戻しました');
+      });
+    }
+
+    /* ==========================================================================
+       Pane Resizing (Drag Splitters)
+       ========================================================================== */
+    function initResizers() {
+      const shield = document.getElementById('iframeShield');
+      const workspace = document.getElementById('workspace');
+
+      let dragging = null;
+
+      resizerLeft.addEventListener('mousedown', () => {
+        dragging = 'left';
+        resizerLeft.classList.add('dragging');
+        shield.classList.add('active');
+      });
+
+      resizerRight.addEventListener('mousedown', () => {
+        dragging = 'right';
+        resizerRight.classList.add('dragging');
+        shield.classList.add('active');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = workspace.getBoundingClientRect();
+        if (dragging === 'left') {
+          const newWidth = Math.max(160, Math.min(480, e.clientX - rect.left));
+          state.sidebarWidth = newWidth;
+          sidebarPane.style.width = newWidth + 'px';
+        } else if (dragging === 'right') {
+          const rightWidth = rect.right - e.clientX;
+          const percent = Math.max(20, Math.min(75, (rightWidth / rect.width) * 100));
+          state.previewWidthPercent = percent;
+          previewPane.style.width = percent + '%';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (dragging) {
+          dragging = null;
+          resizerLeft.classList.remove('dragging');
+          resizerRight.classList.remove('dragging');
+          shield.classList.remove('active');
+          persistState();
+        }
+      });
+    }
+
+    /* ==========================================================================
+       Header & Toolbar Event Bindings
+       ========================================================================== */
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      state.sidebarVisible = !state.sidebarVisible;
+      persistState();
+      applyLayout();
+    });
+
+    document.getElementById('togglePreviewBtn').addEventListener('click', () => {
+      state.previewVisible = !state.previewVisible;
+      persistState();
+      applyLayout();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      persistState();
+      applyTheme();
+    });
+
+    document.getElementById('autoRunBtn').addEventListener('click', () => {
+      state.autoRun = !state.autoRun;
+      persistState();
+      applyLayout();
+      if (state.autoRun) renderPreview(false);
+    });
+
+    document.getElementById('newFileBtn').addEventListener('click', () => promptCreateItem('file'));
+    document.getElementById('newFolderBtn').addEventListener('click', () => promptCreateItem('folder'));
+    document.getElementById('resetProjectBtn').addEventListener('click', confirmResetProject);
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function renderAll() {
+      renderFileTree();
+      renderTabs();
+      renderEditor();
+    }
+
+    /* ==========================================================================
+       Bootstrapping
+       ========================================================================== */
+    loadState();
+    applyTheme();
+    applyLayout();
+    initResizers();
+    renderAll();
+    navigatePreview(state.previewTarget || 'index.html', true);
+  </script>
+</body>
+</html>
+
