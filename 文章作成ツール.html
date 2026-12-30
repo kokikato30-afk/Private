@@ -1,0 +1,2630 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER PRO | Ultimate Business Document Studio</title>
+  <!-- Google Fonts: Noto Sans JP, Noto Serif JP, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-surface: #ffffff;
+      --bg-panel: #f9fafb;
+      --bg-hover: #f1f5f9;
+      --bg-active: #e0e7ff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+      --paper-bg: #ffffff;
+      --paper-text: #1f2937;
+      --paper-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif JP', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --editor-font: var(--font-sans);
+      --editor-size: 16px;
+      --editor-line-height: 1.85;
+      --editor-width: 820px;
+      --radius: 8px;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0f1117;
+      --bg-surface: #161922;
+      --bg-panel: #1c202b;
+      --bg-hover: #252a37;
+      --bg-active: #2e3446;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --border: #2a2f3d;
+      --border-strong: #374151;
+      --paper-bg: #181b24;
+      --paper-text: #e5e7eb;
+      --paper-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="sepia"] {
+      --bg-app: #ebe4d5;
+      --bg-surface: #f5efe2;
+      --bg-panel: #efe7d6;
+      --bg-hover: #e5dcc8;
+      --bg-active: #dcd0b8;
+      --text-primary: #3b3226;
+      --text-secondary: #685946;
+      --text-muted: #968570;
+      --accent: #9a5b25;
+      --accent-hover: #7c471a;
+      --accent-soft: rgba(154, 91, 37, 0.12);
+      --border: #dcd2be;
+      --border-strong: #c8bc9f;
+      --paper-bg: #faf6ed;
+      --paper-text: #2e261c;
+      --paper-shadow: 0 8px 28px rgba(59, 50, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Top Header */
+    .app-header {
+      height: 52px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 30;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-left, .header-center, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      padding-right: 8px;
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .doc-title-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      width: 220px;
+      transition: all 0.15s;
+    }
+    .doc-title-input:hover { border-color: var(--border); background: var(--bg-panel); }
+    .doc-title-input:focus { outline: none; border-color: var(--accent); background: var(--bg-surface); }
+
+    .save-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-icon { padding: 6px; width: 32px; height: 32px; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-ghost:hover { background: var(--bg-hover); }
+
+    /* Format Toolbar */
+    .format-toolbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 6px;
+      border-right: 1px solid var(--border);
+    }
+    .toolbar-group:last-child { border-right: none; }
+
+    .tool-btn {
+      min-width: 29px;
+      height: 29px;
+      padding: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.12s;
+    }
+    .tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .tool-btn.is-active { background: var(--accent-soft); color: var(--accent); }
+
+    .tool-select {
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .color-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .color-input {
+      position: absolute;
+      opacity: 0;
+      width: 29px;
+      height: 29px;
+      cursor: pointer;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebars */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: margin 0.25s ease, width 0.25s ease;
+      overflow: hidden;
+    }
+    .sidebar.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+      width: 310px;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      border: none;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+    .sidebar-tab {
+      flex: 1;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sidebar-tab:hover { color: var(--text-primary); }
+    .sidebar-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    /* Folder Bar & Folder Tree */
+    .folder-section {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .folder-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .folder-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background 0.12s;
+    }
+    .folder-chip:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .folder-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .folder-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .folder-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      padding: 1px 6px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+    .folder-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .folder-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      opacity: 0;
+    }
+    .folder-chip:hover .folder-mini-btn {
+      opacity: 1;
+    }
+    .folder-mini-btn:hover {
+      background: var(--bg-hover);
+      color: var(--danger);
+    }
+
+    /* Document List */
+    .doc-item {
+      padding: 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .doc-item:hover { background: var(--bg-hover); }
+    .doc-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .doc-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      padding-right: 44px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .doc-folder-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      max-width: 95px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-item-btns {
+      position: absolute;
+      right: 6px;
+      top: 8px;
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+    }
+    .doc-item:hover .doc-item-btns { opacity: 1; }
+    .doc-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .doc-action-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .doc-action-btn.del:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+
+    /* Outline Tree */
+    .outline-item {
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.12s;
+    }
+    .outline-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .outline-h1 { font-weight: 700; color: var(--text-primary); }
+    .outline-h2 { padding-left: 18px; font-weight: 500; }
+    .outline-h3 { padding-left: 30px; font-size: 12px; }
+
+    /* Center Editor Stage */
+    .editor-stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px 80px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 24px;
+      position: relative;
+    }
+
+    .paper-container {
+      width: 100%;
+      max-width: var(--editor-width);
+      min-height: calc(100vh - 170px);
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      box-shadow: var(--paper-shadow);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 56px 64px;
+      transition: max-width 0.25s, background-color 0.25s;
+      position: relative;
+    }
+
+    .editor-area {
+      outline: none;
+      font-family: var(--editor-font);
+      font-size: var(--editor-size);
+      line-height: var(--editor-line-height);
+      min-height: 600px;
+      word-break: break-word;
+    }
+
+    /* Vertical Writing Mode */
+    .paper-container.vertical-mode {
+      max-width: none;
+      width: auto;
+      min-width: 90%;
+      height: calc(100vh - 175px);
+      min-height: 500px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 44px 56px;
+    }
+    .paper-container.vertical-mode .editor-area {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      height: 100%;
+      min-height: auto;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    /* Typography inside Editor */
+    .editor-area h1 {
+      font-size: 1.85em;
+      font-weight: 700;
+      margin: 0.8em 0 0.45em;
+      padding-bottom: 0.25em;
+      border-bottom: 2px solid var(--border);
+      line-height: 1.35;
+    }
+    .editor-area h2 {
+      font-size: 1.42em;
+      font-weight: 700;
+      margin: 1.1em 0 0.4em;
+      padding-left: 10px;
+      border-left: 4px solid var(--accent);
+      line-height: 1.4;
+    }
+    .editor-area h3 {
+      font-size: 1.18em;
+      font-weight: 700;
+      margin: 0.9em 0 0.35em;
+      line-height: 1.45;
+    }
+    .editor-area p { margin-bottom: 0.85em; }
+    .editor-area ul, .editor-area ol {
+      margin: 0.5em 0 0.9em 1.6em;
+    }
+    .editor-area li { margin-bottom: 0.3em; }
+    .editor-area blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--bg-panel);
+      padding: 10px 16px;
+      margin: 1em 0;
+      color: var(--text-secondary);
+      border-radius: 0 6px 6px 0;
+    }
+    .editor-area pre {
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1em 0;
+    }
+    .editor-area hr {
+      border: none;
+      border-top: 1px dashed var(--border-strong);
+      margin: 1.5em 0;
+    }
+    .editor-area table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: 0.94em;
+    }
+    .editor-area th, .editor-area td {
+      border: 1px solid var(--border-strong);
+      padding: 8px 12px;
+      text-align: left;
+      min-width: 60px;
+    }
+    .editor-area th {
+      background: var(--bg-panel);
+      font-weight: 600;
+    }
+    .editor-area a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .editor-area img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin: 0.8em 0;
+    }
+
+    /* Callout & Checklist Blocks */
+    .callout-box {
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      margin: 1em 0;
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .task-item input[type="checkbox"] {
+      margin-top: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Typewriter Focus Line */
+    .focus-dim .editor-area > *:not(:focus-within):not(:hover) {
+      opacity: 0.35;
+      transition: opacity 0.2s;
+    }
+
+    /* Split Markdown Pane */
+    .split-pane {
+      width: 100%;
+      max-width: 620px;
+      height: calc(100vh - 175px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+    }
+    .split-header {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+    }
+    .split-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 16px;
+      resize: none;
+      outline: none;
+    }
+
+    /* Right Panel Widgets */
+    .panel-section {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Goal Bar */
+    .progress-track {
+      height: 8px;
+      background: var(--bg-panel);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Form Controls in Right Panel */
+    .form-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .input-sm {
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      outline: none;
+      font-family: inherit;
+    }
+    .input-sm:focus { border-color: var(--accent); background: var(--bg-surface); }
+
+    /* Memo / Scratchpad */
+    .scratchpad {
+      width: 100%;
+      height: 160px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    /* Snippet / Template Cards */
+    .tpl-card {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      background: var(--bg-panel);
+      transition: all 0.15s;
+    }
+    .tpl-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .tpl-title { font-size: 12.5px; font-weight: 600; }
+    .tpl-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Floating Selection Toolbar */
+    .floating-bar {
+      position: fixed;
+      background: #1f2937;
+      color: #ffffff;
+      padding: 4px 6px;
+      border-radius: 8px;
+      display: none;
+      align-items: center;
+      gap: 2px;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      animation: popIn 0.12s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .floating-bar button {
+      background: transparent;
+      border: none;
+      color: #f3f4f6;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .floating-bar button:hover { background: rgba(255,255,255,0.15); }
+
+    /* Slash Command Menu */
+    .slash-menu {
+      position: fixed;
+      width: 240px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      z-index: 110;
+    }
+    .slash-item {
+      padding: 7px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .slash-item:hover, .slash-item.selected { background: var(--accent-soft); color: var(--accent); }
+    .slash-icon {
+      min-width: 26px;
+      height: 24px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 28px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .status-group { display: flex; align-items: center; gap: 14px; }
+
+    /* Zen / Focus Fullscreen Mode */
+    body.zen-mode .app-header,
+    body.zen-mode .format-toolbar,
+    body.zen-mode .sidebar,
+    body.zen-mode .status-bar {
+      display: none !important;
+    }
+    body.zen-mode .editor-stage {
+      padding-top: 48px;
+    }
+    .zen-exit-btn {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 200;
+      display: none;
+      opacity: 0.6;
+    }
+    .zen-exit-btn:hover { opacity: 1; }
+    body.zen-mode .zen-exit-btn { display: inline-flex; }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .modal-body {
+      padding: 18px;
+      max-height: 70vh;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-panel);
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-md);
+      z-index: 300;
+      display: none;
+    }
+
+    /* Print Styles */
+    @media print {
+      .app-header, .format-toolbar, .sidebar, .status-bar, .split-pane, .zen-exit-btn {
+        display: none !important;
+      }
+      body, .workspace, .editor-stage {
+        background: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .paper-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; top: 52px; bottom: 28px; z-index: 40; box-shadow: var(--shadow-lg); }
+      .sidebar.right { right: 0; }
+      .paper-container { padding: 32px 24px; }
+      .doc-title-input { width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Zen Exit Button -->
+  <button class="btn zen-exit-btn" onclick="toggleZenMode()">集中モード終了 (Esc)</button>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="btn btn-icon btn-ghost" title="左サイドバー切替" onclick="toggleSidebar('left')">☰</button>
+      <div class="brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/>
+        </svg>
+        <span>AETHER PRO</span>
+      </div>
+      <input type="text" id="docTitleInput" class="doc-title-input" value="無題のドキュメント" placeholder="ドキュメントタイトル..." />
+      <span class="save-badge" id="saveStatus" onclick="forceSaveNow()" title="クリックして今すぐ保存"><span class="save-dot"></span>自動保存済</span>
+    </div>
+
+    <div class="header-center">
+      <button class="btn" id="btnSplitMd" onclick="toggleSplitMarkdown()" title="Markdown/HTMLコード同時編集">⇄ コード分割</button>
+      <button class="btn" id="btnVertical" onclick="toggleVerticalMode()" title="縦書き・原稿モード切替">縦書き</button>
+      <button class="btn" id="btnFocusDim" onclick="toggleFocusDim()" title="現在段落以外を薄く表示">段落フォーカス</button>
+      <button class="btn" onclick="toggleZenMode()" title="UIを隠して執筆に集中">集中モード</button>
+    </div>
+
+    <div class="header-right">
+      <select id="themeSelect" class="tool-select" onchange="changeTheme(this.value)" title="外観テーマ">
+        <option value="light">ライト</option>
+        <option value="sepia">セピア</option>
+        <option value="dark">ダーク</option>
+      </select>
+      <button class="btn btn-primary" onclick="openExportModal()">保存・書き出し</button>
+      <button class="btn btn-icon btn-ghost" title="右ユーティリティパネル切替" onclick="toggleSidebar('right')">⊞</button>
+    </div>
+  </header>
+
+  <!-- Rich Formatting Toolbar -->
+  <div class="format-toolbar">
+    <div class="toolbar-group">
+      <button class="tool-btn" onclick="execCmd('undo')" title="元に戻す (Ctrl+Z)">↶</button>
+      <button class="tool-btn" onclick="execCmd('redo')" title="やり直し (Ctrl+Y)">↷</button>
+    </div>
+
+    <div class="toolbar-group">
+      <select class="tool-select" id="blockFormatSelect" onchange="formatBlock(this.value)" title="見出し・段落スタイル">
+        <option value="P">標準テキスト</option>
+        <option value="H1">見出し 1 (大)</option>
+        <option value="H2">見出し 2 (中)</option>
+        <option value="H3">見出し 3 (小)</option>
+        <option value="BLOCKQUOTE">引用ブロック</option>
+        <option value="PRE">コードブロック</option>
+      </select>
+      <select class="tool-select" id="fontFamilySelect" onchange="changeEditorFont(this.value)" title="書体フォント">
+        <option value="sans">ゴシック体 (Noto Sans)</option>
+        <option value="serif">明朝体 (Noto Serif)</option>
+        <option value="mono">等幅 (JetBrains Mono)</option>
+      </select>
+      <select class="tool-select" id="fontSizeSelect" onchange="changeEditorSize(this.value)" title="文字サイズ">
+        <option value="14px">14px</option>
+        <option value="15px">15px</option>
+        <option value="16px" selected>16px</option>
+        <option value="18px">18px</option>
+        <option value="20px">20px</option>
+      </select>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tool-btn" onclick="execCmd('bold')" title="太字 (Ctrl+B)"><b>B</b></button>
+      <button class="tool-btn" onclick="execCmd('italic')" title="斜体 (Ctrl+I)"><i>I</i></button>
+      <button class="tool-btn" onclick="execCmd('underline')" title="下線 (Ctrl+U)"><u>U</u></button>
+      <button class="tool-btn" onclick="execCmd('strikeThrough')" title="打ち消し線"><s>S</s></button>
+      <div class="color-picker-wrap" title="文字色">
+        <button class="tool-btn">A</button>
+        <input type="color" class="color-input" value="#ef4444" onchange="execCmd('foreColor', this.value)" />
+      </div>
+      <div class="color-picker-wrap" title="蛍光マーカー背景色">
+        <button class="tool-btn" style="background:#fef08a;color:#111;">H</button>
+        <input type="color" class="color-input" value="#fef08a" onchange="execCmd('hiliteColor', this.value)" />
+      </div>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tool-btn" onclick="execCmd('justifyLeft')" title="左揃え">≡</button>
+      <button class="tool-btn" onclick="execCmd('justifyCenter')" title="中央揃え">≣</button>
+      <button class="tool-btn" onclick="execCmd('justifyRight')" title="右揃え">≢</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tool-btn" onclick="execCmd('insertUnorderedList')" title="箇条書きリスト">•≡</button>
+      <button class="tool-btn" onclick="execCmd('insertOrderedList')" title="番号付きリスト">1.</button>
+      <button class="tool-btn" onclick="insertTaskCheckbox()" title="チェックリスト追加">☑</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tool-btn" onclick="insertTablePrompt()" title="表(テーブル)の挿入">表</button>
+      <button class="tool-btn" onclick="insertCallout()" title="強調コールアウト枠">注記</button>
+      <button class="tool-btn" onclick="insertRuby()" title="ルビ(ふりがな)挿入">ルビ</button>
+      <button class="tool-btn" onclick="insertLinkPrompt()" title="リンク挿入">リンク</button>
+      <button class="tool-btn" onclick="execCmd('insertHorizontalRule')" title="区切り線">—</button>
+      <button class="tool-btn" onclick="insertDateTime()" title="現在日時スタンプ">日時</button>
+      <button class="tool-btn" onclick="execCmd('removeFormat')" title="書式クリア">解除</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+
+    <!-- Left Sidebar: Folders, Documents, Outline, Templates -->
+    <aside class="sidebar" id="leftSidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" onclick="switchLeftTab('docs', this)">文書・フォルダ</button>
+        <button class="sidebar-tab" onclick="switchLeftTab('outline', this)">見出し目次</button>
+        <button class="sidebar-tab" onclick="switchLeftTab('templates', this)">業務雛形</button>
+      </div>
+
+      <!-- Tab 1: Folders & Documents -->
+      <div class="sidebar-content" id="leftTab-docs">
+        <!-- Folder Section -->
+        <div class="folder-section">
+          <div class="folder-header-row">
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.04em;">フォルダ管理</span>
+            <button class="btn btn-ghost" style="padding:2px 6px;font-size:11px;color:var(--accent);" onclick="createFolderPrompt()">＋ フォルダ追加</button>
+          </div>
+          <div id="folderListContainer"></div>
+        </div>
+
+        <!-- Document Actions -->
+        <div class="form-row">
+          <button class="btn btn-primary" style="flex:1;" onclick="createNewDoc()">＋ 新規ドキュメント</button>
+          <button class="btn" onclick="triggerImportFile()" title="テキスト/MD/HTML/バックアップ読込">読込</button>
+          <input type="file" id="fileImportInput" accept=".txt,.md,.html,.json" style="display:none" onchange="handleFileImport(event)" />
+        </div>
+        <input type="text" class="input-sm" id="docSearchInput" placeholder="現在のフォルダ内を検索..." oninput="renderDocList()" style="margin-bottom:10px;" />
+        <div id="docListContainer"></div>
+      </div>
+
+      <!-- Tab 2: Outline -->
+      <div class="sidebar-content" id="leftTab-outline" style="display:none;">
+        <div class="panel-title">
+          <span>リアルタイム目次</span>
+          <button class="btn btn-ghost" style="padding:2px 6px;font-size:11px;" onclick="insertTOC()">本文へ挿入</button>
+        </div>
+        <div id="outlineContainer"></div>
+      </div>
+
+      <!-- Tab 3: Business Templates & Snippets -->
+      <div class="sidebar-content" id="leftTab-templates" style="display:none;">
+        <div class="panel-title">ビジネス定型テンプレート</div>
+        <div class="tpl-card" onclick="applyTemplate('minutes')">
+          <div class="tpl-title">議事録 (ミーティング記録)</div>
+          <div class="tpl-desc">日時・参加者・決定事項・ネクストアクション表</div>
+        </div>
+        <div class="tpl-card" onclick="applyTemplate('proposal')">
+          <div class="tpl-title">企画書・プロジェクト提案書</div>
+          <div class="tpl-desc">背景・目的・施策概要・スケジュール・KPI</div>
+        </div>
+        <div class="tpl-card" onclick="applyTemplate('report')">
+          <div class="tpl-title">業務週報・進捗報告書</div>
+          <div class="tpl-desc">今週の成果・課題と対策・来週の予定</div>
+        </div>
+        <div class="tpl-card" onclick="applyTemplate('press')">
+          <div class="tpl-title">プレスリリース・告知文</div>
+          <div class="tpl-desc">リード文・製品特徴・仕様・お問い合わせ先</div>
+        </div>
+        <div class="tpl-card" onclick="applyTemplate('article')">
+          <div class="tpl-title">Web記事・コラム構成案</div>
+          <div class="tpl-desc">ターゲット・導入・H2/H3見出し構成・まとめ</div>
+        </div>
+
+        <div class="panel-title" style="margin-top:16px;">ワンクリック定型フレーズ</div>
+        <div class="tpl-card" onclick="insertSnippet('お世話になっております。株式会社〇〇の△△でございます。')">
+          <div class="tpl-title">ビジネス挨拶（社外向け）</div>
+        </div>
+        <div class="tpl-card" onclick="insertSnippet('お疲れ様です。〇〇です。以下の件について共有いたします。')">
+          <div class="tpl-title">社内連絡・共有挨拶</div>
+        </div>
+        <div class="tpl-card" onclick="insertSnippet('以上、ご確認のほどよろしくお願いいたします。')">
+          <div class="tpl-title">結びの定型文</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Writing Stage -->
+    <main class="editor-stage" id="editorStage">
+      <div class="paper-container" id="paperContainer">
+        <div id="editor" class="editor-area" contenteditable="true" spellcheck="false"></div>
+      </div>
+
+      <!-- Split Markdown / HTML Code Editor -->
+      <div class="split-pane" id="splitPane" style="display:none;">
+        <div class="split-header">
+          <span>HTML / Markdown ソース直接編集</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="syncSourceToEditor()">エディタへ反映</button>
+            <button class="btn btn-ghost" style="padding:3px 6px;" onclick="toggleSplitMarkdown()">✕</button>
+          </div>
+        </div>
+        <textarea id="sourceTextarea" class="split-textarea" placeholder="HTMLタグやMarkdown記法で直接編集できます..."></textarea>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Analytics, Find/Replace, Versions, Memo -->
+    <aside class="sidebar right" id="rightSidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" onclick="switchRightTab('stats', this)">分析・校正</button>
+        <button class="sidebar-tab" onclick="switchRightTab('tools', this)">置換・整形</button>
+        <button class="sidebar-tab" onclick="switchRightTab('history', this)">履歴・メモ</button>
+      </div>
+
+      <!-- Right Tab 1: Live Stats & Goal -->
+      <div class="sidebar-content" id="rightTab-stats">
+        <div class="panel-section">
+          <div class="panel-title">リアルタイム文字数・統計</div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-val" id="statChars">0</div>
+              <div class="stat-lbl">総文字数 (空白含む)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="statNoSpace">0</div>
+              <div class="stat-lbl">文字数 (空白除く)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="statLines">0</div>
+              <div class="stat-lbl">段落・行数</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="statGenko">0.0枚</div>
+              <div class="stat-lbl">400字詰原稿用紙</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;">
+            <span>推定読了時間: <strong id="statReadTime">0分</strong></span>
+            <span>選択中: <strong id="statSelected">0文字</strong></span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">目標文字数トラッカー</div>
+          <div class="form-row">
+            <input type="number" id="goalInput" class="input-sm" value="2000" min="100" step="100" oninput="updateStats()" onchange="updateStats()" />
+            <span style="font-size:12px;align-self:center;white-space:nowrap;">文字目標</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="goalBar"></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);text-align:right;" id="goalPercent">0% 達成</div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">
+            <span>文章品質・校正チェック</span>
+            <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="runProofread()">診断実行</button>
+          </div>
+          <div id="proofreadResult" style="font-size:12px;color:var(--text-secondary);line-height:1.6;">
+            「診断実行」を押すと、一文の長さ・重複表現・文末の連続などを自動解析します。
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">ポモドーロ執筆タイマー</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-panel);padding:10px;border-radius:6px;border:1px solid var(--border);">
+            <span id="timerDisplay" style="font-family:var(--font-mono);font-size:20px;font-weight:700;">25:00</span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-primary" id="timerToggleBtn" onclick="toggleTimer()">開始</button>
+              <button class="btn" onclick="resetTimer()">リセット</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Tab 2: Search, Replace & Text Processing -->
+      <div class="sidebar-content" id="rightTab-tools" style="display:none;">
+        <div class="panel-section">
+          <div class="panel-title">検索・一括置換</div>
+          <input type="text" id="findInput" class="input-sm" placeholder="検索する文字列..." style="margin-bottom:6px;" />
+          <input type="text" id="replaceInput" class="input-sm" placeholder="置換後の文字列..." style="margin-bottom:8px;" />
+          <div class="form-row">
+            <button class="btn" style="flex:1;" onclick="highlightSearch()">検索ハイライト</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="replaceAllText()">すべて置換</button>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;font-size:11px;" onclick="clearHighlights()">ハイライト解除</button>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">ワンクリック文章整形ツール</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('zen2han')">英数字を半角に統一</button>
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('han2zen')">英数字を全角に統一</button>
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('trimLines')">行頭・行末の余分な空白を削除</button>
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('removeEmptyLines')">連続する空行を1行に整理</button>
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('punctJa')">句読点を「、。」に統一</button>
+            <button class="btn" style="justify-content:flex-start;" onclick="transformText('punctTech')">句読点を「，．」に統一</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">用紙幅レイアウト</div>
+          <select class="input-sm" onchange="changePaperWidth(this.value)">
+            <option value="680px">スリム (680px / ノート風)</option>
+            <option value="820px" selected>標準A4バランス (820px)</option>
+            <option value="1040px">ワイド (1040px / 表・資料向け)</option>
+            <option value="100%">フルワイド (100%)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Right Tab 3: Snapshots & Scratchpad -->
+      <div class="sidebar-content" id="rightTab-history" style="display:none;">
+        <div class="panel-section">
+          <div class="panel-title">
+            <span>バージョン履歴 (スナップショット)</span>
+            <button class="btn btn-primary" style="padding:2px 8px;font-size:11px;" onclick="saveSnapshot()">＋保存</button>
+          </div>
+          <div id="snapshotList" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">資料・構成メモ帳 (常時保存)</div>
+          <textarea id="scratchpadArea" class="scratchpad" placeholder="取材メモ、構成案、引用元URLなどを自由にメモできます..." oninput="saveScratchpad()"></textarea>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <footer class="status-bar">
+    <div class="status-group">
+      <span>ヒント: 本文で「/」を入力するとブロック挿入メニューが開きます</span>
+    </div>
+    <div class="status-group">
+      <span id="footerCursorInfo" style="font-weight:600;color:var(--text-primary);">文字数: 0 (空白込: 0)</span>
+      <span>UTF-8</span>
+    </div>
+  </footer>
+
+  <!-- Floating Selection Toolbar -->
+  <div class="floating-bar" id="floatingBar">
+    <button onclick="execCmd('bold')"><b>B</b></button>
+    <button onclick="execCmd('italic')"><i>I</i></button>
+    <button onclick="execCmd('underline')"><u>U</u></button>
+    <button onclick="execCmd('hiliteColor', '#fef08a')">マーカー</button>
+    <button onclick="insertRuby()">ルビ</button>
+    <button onclick="insertLinkPrompt()">リンク</button>
+  </div>
+
+  <!-- Slash Command Palette -->
+  <div class="slash-menu" id="slashMenu">
+    <div class="slash-item" onclick="applySlash('H1')"><span class="slash-icon">H1</span>見出し 1 (大見出し)</div>
+    <div class="slash-item" onclick="applySlash('H2')"><span class="slash-icon">H2</span>見出し 2 (中見出し)</div>
+    <div class="slash-item" onclick="applySlash('H3')"><span class="slash-icon">H3</span>見出し 3 (小見出し)</div>
+    <div class="slash-item" onclick="applySlash('UL')"><span class="slash-icon">•</span>箇条書きリスト</div>
+    <div class="slash-item" onclick="applySlash('OL')"><span class="slash-icon">1.</span>番号付きリスト</div>
+    <div class="slash-item" onclick="applySlash('TASK')"><span class="slash-icon">☑</span>チェックリスト</div>
+    <div class="slash-item" onclick="applySlash('QUOTE')"><span class="slash-icon">”</span>引用ブロック</div>
+    <div class="slash-item" onclick="applySlash('CALLOUT')"><span class="slash-icon">注</span>コールアウト強調枠</div>
+    <div class="slash-item" onclick="applySlash('TABLE')"><span class="slash-icon">表</span>3×3 テーブル表</div>
+    <div class="slash-item" onclick="applySlash('CODE')"><span class="slash-icon">&lt;/&gt;</span>コードブロック</div>
+    <div class="slash-item" onclick="applySlash('HR')"><span class="slash-icon">—</span>水平区切り線</div>
+  </div>
+
+  <!-- Export / Backup Modal -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>保存・ファイル書き出し・バックアップ</span>
+        <button class="btn btn-ghost" onclick="closeExportModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);margin-bottom:12px;">現在のドキュメントのファイル出力、または全フォルダ・全文書のバックアップ保存が行えます。</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+          <button class="btn" style="padding:12px;justify-content:flex-start;" onclick="exportFile('txt')">プレーンテキスト (.txt)</button>
+          <button class="btn" style="padding:12px;justify-content:flex-start;" onclick="exportFile('md')">Markdown形式 (.md)</button>
+          <button class="btn" style="padding:12px;justify-content:flex-start;" onclick="exportFile('html')">スタンドアロンHTML (.html)</button>
+          <button class="btn" style="padding:12px;justify-content:flex-start;" onclick="exportFile('doc')">Word互換ドキュメント (.doc)</button>
+          <button class="btn" style="padding:12px;justify-content:flex-start;" onclick="copyAllPlain()">テキスト全文をコピー</button>
+          <button class="btn btn-primary" style="padding:12px;justify-content:flex-start;" onclick="closeExportModal();window.print();">印刷 / PDFとして保存</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:14px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">全データ・バックアップ管理（Webサイト終了対策）</div>
+          <p style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">プレビュー環境やブラウザの履歴消去に備えて、全フォルダ・全文書をJSONファイルとしてPCに保存し、左上の「読込」からいつでも復元できます。</p>
+          <button class="btn" style="width:100%;" onclick="exportFullBackup()">全フォルダ・全文書バックアップを保存 (.json)</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeExportModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Input Dialog Modal -->
+  <div class="modal-backdrop" id="promptModal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <span id="promptTitle">入力</span>
+        <button class="btn btn-ghost" onclick="closePromptModal()">✕</button>
+      </div>
+      <div class="modal-body" id="promptBody"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closePromptModal()">キャンセル</button>
+        <button class="btn btn-primary" id="promptConfirmBtn">決定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    // Storage Keys & IndexedDB Config
+    const STORAGE_KEY = 'aether_pro_docs_v2';
+    const FOLDERS_KEY = 'aether_pro_folders_v2';
+    const SCRATCH_KEY = 'aether_pro_scratch_v1';
+    const THEME_KEY = 'aether_pro_theme_v1';
+    const DB_NAME = 'AetherProStorageDB';
+    const DB_STORE = 'workspaceStore';
+
+    let folders = [];
+    let docs = [];
+    let currentFolderId = 'all';
+    let currentDocId = null;
+    let saveTimeout = null;
+    let savedRange = null;
+    let idbInstance = null;
+
+    // Timer state
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    const editor = document.getElementById('editor');
+    const titleInput = document.getElementById('docTitleInput');
+
+    // Initialize IndexedDB for durable persistence
+    function initIndexedDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function saveToIndexedDB(key, val) {
+      if (!idbInstance) return;
+      try {
+        const tx = idbInstance.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(val, key);
+      } catch (e) {}
+    }
+
+    function loadFromIndexedDB(key) {
+      return new Promise((resolve) => {
+        if (!idbInstance) {
+          resolve(null);
+          return;
+        }
+        try {
+          const tx = idbInstance.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initIndexedDB();
+
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      document.getElementById('themeSelect').value = savedTheme;
+      changeTheme(savedTheme);
+
+      document.getElementById('scratchpadArea').value = localStorage.getItem(SCRATCH_KEY) || '';
+
+      await loadWorkspaceData();
+      setupEditorEvents();
+
+      // Immediate flush on tab close / hide / reload
+      window.addEventListener('beforeunload', flushSyncSave);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushSyncSave();
+      });
+    });
+
+    async function loadWorkspaceData() {
+      // Load folders from localStorage or IndexedDB
+      let rawFolders = localStorage.getItem(FOLDERS_KEY);
+      if (!rawFolders) {
+        const idbFolders = await loadFromIndexedDB(FOLDERS_KEY);
+        if (idbFolders) rawFolders = JSON.stringify(idbFolders);
+      }
+      if (rawFolders) {
+        try { folders = JSON.parse(rawFolders); } catch (e) { folders = []; }
+      }
+      if (!Array.isArray(folders) || folders.length === 0) {
+        folders = [
+          { id: 'fld_work', name: '業務・企画書' },
+          { id: 'fld_minutes', name: '議事録・メモ' }
+        ];
+      }
+
+      // Load docs from localStorage, legacy v1 key, or IndexedDB
+      let rawDocs = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aether_pro_docs_v1');
+      if (!rawDocs) {
+        const idbDocs = await loadFromIndexedDB(STORAGE_KEY);
+        if (idbDocs) rawDocs = JSON.stringify(idbDocs);
+      }
+      if (rawDocs) {
+        try { docs = JSON.parse(rawDocs); } catch (e) { docs = []; }
+      }
+
+      if (!Array.isArray(docs) || docs.length === 0) {
+        const welcomeDoc = {
+          id: 'doc_' + Date.now(),
+          folderId: 'fld_work',
+          title: 'AETHER PRO 業務活用ガイド',
+          content: `<h1>AETHER PROへようこそ</h1>
+<p>このエディターは、企画書・議事録・記事執筆・小説・レポート作成まで、あらゆる文章業務を1画面で完結させるために設計されています。</p>
+<h2>主なハイパフォーマンス機能</h2>
+<ul>
+  <li><strong>フォルダ整理＆自動保存</strong>：左サイドバーでフォルダを作成して文書を分類し、編集内容はブラウザ内にリアルタイム保存されます。</li>
+  <li><strong>スラッシュコマンド</strong>：本文中で <code>/</code> を入力すると、見出し・表・チェックリスト・引用などを瞬時に呼び出せます。</li>
+  <li><strong>コード分割＆縦書き切替</strong>：HTML/Markdownソースの直接編集や、日本語の縦書きレイアウトにワンクリックで対応。</li>
+  <li><strong>リアルタイム校正＆文章整形</strong>：全角/半角の統一、句読点変換、一文の長さ診断を右パネルから実行可能です。</li>
+</ul>
+<div class="callout-box"><strong>ヒント：</strong> 右上の「保存・書き出し」から、Word互換(.doc)・Markdown(.md)・PDF印刷や全データのJSONバックアップが行えます。</div>`,
+          updatedAt: Date.now(),
+          snapshots: []
+        };
+        docs = [welcomeDoc];
+      }
+
+      persistAllData();
+      renderFolderList();
+      selectDoc(docs[0].id);
+      renderDocList();
+    }
+
+    function persistAllData() {
+      try {
+        localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+      } catch (e) {}
+      saveToIndexedDB(FOLDERS_KEY, folders);
+      saveToIndexedDB(STORAGE_KEY, docs);
+
+      const status = document.getElementById('saveStatus');
+      if (status) {
+        status.innerHTML = '<span class="save-dot"></span>自動保存済';
+      }
+    }
+
+    function flushSyncSave() {
+      const doc = docs.find(d => d.id === currentDocId);
+      if (doc) {
+        doc.title = titleInput.value.trim() || '無題のドキュメント';
+        doc.content = editor.innerHTML;
+        doc.updatedAt = Date.now();
+      }
+      persistAllData();
+    }
+
+    function forceSaveNow() {
+      clearTimeout(saveTimeout);
+      flushSyncSave();
+      renderDocList();
+      showToast('現在の状態を保存しました');
+    }
+
+    function triggerAutoSave() {
+      const status = document.getElementById('saveStatus');
+      status.innerHTML = '<span class="save-dot" style="background:var(--warning)"></span>保存中...';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        flushSyncSave();
+        renderDocList();
+      }, 250);
+    }
+
+    // Folder Management
+    function renderFolderList() {
+      const container = document.getElementById('folderListContainer');
+      container.innerHTML = '';
+
+      const allCount = docs.length;
+      const uncategorizedCount = docs.filter(d => !d.folderId || !folders.some(f => f.id === d.folderId)).length;
+
+      const items = [
+        { id: 'all', name: 'すべての文書', count: allCount, system: true },
+        ...folders.map(f => ({
+          id: f.id,
+          name: f.name,
+          count: docs.filter(d => d.folderId === f.id).length,
+          system: false
+        })),
+        { id: 'uncategorized', name: '未分類', count: uncategorizedCount, system: true }
+      ];
+
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'folder-chip' + (currentFolderId === item.id ? ' active' : '');
+        div.onclick = () => selectFolder(item.id);
+        div.innerHTML = `
+          <div class="folder-chip-left">
+            <span>${item.system ? '・' : '▸'}</span>
+            <span>${escapeHtml(item.name)}</span>
+          </div>
+          <div class="folder-actions">
+            ${!item.system ? `<button class="folder-mini-btn" title="フォルダ名変更" onclick="renameFolderPrompt('${item.id}', event)">編集</button><button class="folder-mini-btn" title="フォルダ削除" onclick="deleteFolder('${item.id}', event)">✕</button>` : ''}
+            <span class="folder-count">${item.count}</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function selectFolder(folderId) {
+      currentFolderId = folderId;
+      renderFolderList();
+      renderDocList();
+    }
+
+    function createFolderPrompt() {
+      openCustomPrompt('新規フォルダの作成', `
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">フォルダ名</label>
+          <input type="text" id="newFolderNameInput" class="input-sm" placeholder="例: 営業資料、ブログ記事、小説案" />
+        </div>
+      `, () => {
+        const name = document.getElementById('newFolderNameInput').value.trim();
+        if (!name) return;
+        const newFld = { id: 'fld_' + Date.now(), name };
+        folders.push(newFld);
+        currentFolderId = newFld.id;
+        persistAllData();
+        renderFolderList();
+        renderDocList();
+        showToast(`フォルダ「${name}」を作成しました`);
+      });
+    }
+
+    function renameFolderPrompt(folderId, e) {
+      e.stopPropagation();
+      const fld = folders.find(f => f.id === folderId);
+      if (!fld) return;
+      openCustomPrompt('フォルダ名の変更', `
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">新しいフォルダ名</label>
+          <input type="text" id="renameFolderInput" class="input-sm" value="${escapeHtml(fld.name)}" />
+        </div>
+      `, () => {
+        const name = document.getElementById('renameFolderInput').value.trim();
+        if (!name) return;
+        fld.name = name;
+        persistAllData();
+        renderFolderList();
+        renderDocList();
+        showToast('フォルダ名を変更しました');
+      });
+    }
+
+    function deleteFolder(folderId, e) {
+      e.stopPropagation();
+      folders = folders.filter(f => f.id !== folderId);
+      docs.forEach(d => {
+        if (d.folderId === folderId) d.folderId = '';
+      });
+      if (currentFolderId === folderId) currentFolderId = 'all';
+      persistAllData();
+      renderFolderList();
+      renderDocList();
+      showToast('フォルダを削除しました（中の文書は「未分類」へ移動）');
+    }
+
+    function moveDocFolderPrompt(docId, e) {
+      e.stopPropagation();
+      const doc = docs.find(d => d.id === docId);
+      if (!doc) return;
+      let optionsHtml = `<option value="">未分類</option>`;
+      folders.forEach(f => {
+        const selected = doc.folderId === f.id ? 'selected' : '';
+        optionsHtml += `<option value="${f.id}" ${selected}>${escapeHtml(f.name)}</option>`;
+      });
+
+      openCustomPrompt('フォルダ移動', `
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">移動先のフォルダを選択</label>
+          <select id="moveDocFolderSelect" class="input-sm">${optionsHtml}</select>
+        </div>
+      `, () => {
+        doc.folderId = document.getElementById('moveDocFolderSelect').value;
+        persistAllData();
+        renderFolderList();
+        renderDocList();
+        showToast('ドキュメントのフォルダを変更しました');
+      });
+    }
+
+    // Document Selection & Management
+    function selectDoc(id) {
+      currentDocId = id;
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      titleInput.value = doc.title;
+      editor.innerHTML = doc.content;
+      updateStats();
+      updateOutline();
+      renderDocList();
+      renderSnapshots();
+      if (document.getElementById('splitPane').style.display !== 'none') {
+        document.getElementById('sourceTextarea').value = formatHtmlPretty(editor.innerHTML);
+      }
+    }
+
+    function createNewDoc() {
+      const targetFolder = (currentFolderId !== 'all' && currentFolderId !== 'uncategorized') ? currentFolderId : '';
+      const newDoc = {
+        id: 'doc_' + Date.now(),
+        folderId: targetFolder,
+        title: '新規ドキュメント ' + (docs.length + 1),
+        content: '<h1>新規ドキュメント</h1><p>ここから執筆を開始してください...</p>',
+        updatedAt: Date.now(),
+        snapshots: []
+      };
+      docs.unshift(newDoc);
+      persistAllData();
+      renderFolderList();
+      selectDoc(newDoc.id);
+      showToast('新しいドキュメントを作成しました');
+    }
+
+    function deleteDoc(id, e) {
+      e.stopPropagation();
+      if (docs.length <= 1) {
+        showToast('最後のドキュメントは削除できません');
+        return;
+      }
+      docs = docs.filter(d => d.id !== id);
+      persistAllData();
+      renderFolderList();
+      if (currentDocId === id) {
+        selectDoc(docs[0].id);
+      } else {
+        renderDocList();
+      }
+      showToast('ドキュメントを削除しました');
+    }
+
+    function renderDocList() {
+      const container = document.getElementById('docListContainer');
+      const query = (document.getElementById('docSearchInput').value || '').toLowerCase();
+      container.innerHTML = '';
+
+      const filtered = docs.filter(d => {
+        const matchesFolder =
+          currentFolderId === 'all' ? true :
+          currentFolderId === 'uncategorized' ? (!d.folderId || !folders.some(f => f.id === d.folderId)) :
+          d.folderId === currentFolderId;
+        const matchesQuery = d.title.toLowerCase().includes(query) || d.content.toLowerCase().includes(query);
+        return matchesFolder && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:12px 4px;text-align:center;">該当するドキュメントがありません</div>';
+        return;
+      }
+
+      filtered.forEach(doc => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = doc.content;
+        const charCount = (tmp.textContent || '').replace(/\s/g, '').length;
+        const dateStr = new Date(doc.updatedAt).toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const fldObj = folders.find(f => f.id === doc.folderId);
+        const fldName = fldObj ? fldObj.name : '未分類';
+
+        const el = document.createElement('div');
+        el.className = 'doc-item' + (doc.id === currentDocId ? ' active' : '');
+        el.onclick = () => selectDoc(doc.id);
+        el.innerHTML = `
+          <div class="doc-item-title">${escapeHtml(doc.title)}</div>
+          <div class="doc-item-meta">
+            <span class="doc-folder-tag">${escapeHtml(fldName)}</span>
+            <span>${dateStr} / ${charCount}字</span>
+          </div>
+          <div class="doc-item-btns">
+            <button class="doc-action-btn" title="フォルダ移動" onclick="moveDocFolderPrompt('${doc.id}', event)">移動</button>
+            <button class="doc-action-btn del" title="削除" onclick="deleteDoc('${doc.id}', event)">✕</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    // Editor Events & Shortcuts
+    function setupEditorEvents() {
+      const handleEditorUpdate = () => {
+        triggerAutoSave();
+        updateStats();
+        updateOutline();
+        checkSlashCommand();
+        if (document.getElementById('splitPane').style.display !== 'none') {
+          document.getElementById('sourceTextarea').value = editor.innerHTML;
+        }
+      };
+
+      editor.addEventListener('input', handleEditorUpdate);
+      editor.addEventListener('keyup', updateStats);
+      editor.addEventListener('paste', () => setTimeout(handleEditorUpdate, 10));
+      editor.addEventListener('cut', () => setTimeout(handleEditorUpdate, 10));
+
+      titleInput.addEventListener('input', triggerAutoSave);
+
+      document.addEventListener('selectionchange', () => {
+        updateSelectionStats();
+        handleFloatingToolbar();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.body.classList.contains('zen-mode')) toggleZenMode();
+          hideSlashMenu();
+          document.getElementById('floatingBar').style.display = 'none';
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          forceSaveNow();
+        }
+      });
+
+      // Tab key inside editor inserts indent
+      editor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          document.execCommand('insertHTML', false, '&emsp;');
+          handleEditorUpdate();
+        }
+      });
+    }
+
+    // Rich Text Commands
+    function execCmd(command, value = null) {
+      editor.focus();
+      document.execCommand(command, false, value);
+      triggerAutoSave();
+      updateStats();
+      updateOutline();
+    }
+
+    function formatBlock(tag) {
+      editor.focus();
+      document.execCommand('formatBlock', false, tag);
+      triggerAutoSave();
+      updateOutline();
+    }
+
+    function changeEditorFont(type) {
+      const map = {
+        sans: 'var(--font-sans)',
+        serif: 'var(--font-serif)',
+        mono: 'var(--font-mono)'
+      };
+      document.documentElement.style.setProperty('--editor-font', map[type]);
+    }
+
+    function changeEditorSize(size) {
+      document.documentElement.style.setProperty('--editor-size', size);
+    }
+
+    function changePaperWidth(w) {
+      document.documentElement.style.setProperty('--editor-width', w);
+    }
+
+    function changeTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    // Special Insertions
+    function insertTaskCheckbox() {
+      const html = `<div class="task-item"><input type="checkbox" onclick="this.toggleAttribute('checked')" /><span>タスク項目を入力...</span></div><p><br></p>`;
+      execCmd('insertHTML', html);
+    }
+
+    function insertCallout() {
+      const html = `<div class="callout-box"><strong>ポイント：</strong> ここに重要な補足や強調メッセージを入力します。</div><p><br></p>`;
+      execCmd('insertHTML', html);
+    }
+
+    function insertDateTime() {
+      const now = new Date().toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      execCmd('insertText', now);
+    }
+
+    function insertRuby() {
+      saveSelection();
+      const selected = window.getSelection().toString() || '漢字';
+      openCustomPrompt('ルビ（ふりがな）の挿入', `
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:12px;margin-bottom:4px;">対象テキスト</label>
+          <input type="text" id="rubyBaseInput" class="input-sm" value="${escapeHtml(selected)}" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">ふりがな（ルビ）</label>
+          <input type="text" id="rubyTextInput" class="input-sm" placeholder="例: かんじ" />
+        </div>
+      `, () => {
+        const base = document.getElementById('rubyBaseInput').value.trim();
+        const rt = document.getElementById('rubyTextInput').value.trim();
+        if (base && rt) {
+          restoreSelection();
+          execCmd('insertHTML', `<ruby>${escapeHtml(base)}<rt>${escapeHtml(rt)}</rt></ruby>&nbsp;`);
+        }
+      });
+    }
+
+    function insertLinkPrompt() {
+      saveSelection();
+      const selected = window.getSelection().toString();
+      openCustomPrompt('ハイパーリンクの挿入', `
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:12px;margin-bottom:4px;">表示テキスト</label>
+          <input type="text" id="linkTextInput" class="input-sm" value="${escapeHtml(selected)}" placeholder="リンク文字列" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">URL</label>
+          <input type="url" id="linkUrlInput" class="input-sm" placeholder="https://example.com" />
+        </div>
+      `, () => {
+        const text = document.getElementById('linkTextInput').value.trim() || document.getElementById('linkUrlInput').value.trim();
+        const url = document.getElementById('linkUrlInput').value.trim();
+        if (url) {
+          restoreSelection();
+          execCmd('insertHTML', `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`);
+        }
+      });
+    }
+
+    function insertTablePrompt() {
+      saveSelection();
+      openCustomPrompt('テーブル（表）の挿入', `
+        <div class="form-row">
+          <div style="flex:1;">
+            <label style="display:block;font-size:12px;margin-bottom:4px;">行数</label>
+            <input type="number" id="tblRows" class="input-sm" value="3" min="1" max="20" />
+          </div>
+          <div style="flex:1;">
+            <label style="display:block;font-size:12px;margin-bottom:4px;">列数</label>
+            <input type="number" id="tblCols" class="input-sm" value="3" min="1" max="10" />
+          </div>
+        </div>
+      `, () => {
+        const rows = Math.min(20, Math.max(1, parseInt(document.getElementById('tblRows').value) || 3));
+        const cols = Math.min(10, Math.max(1, parseInt(document.getElementById('tblCols').value) || 3));
+        let html = '<table><thead><tr>';
+        for (let c = 0; c < cols; c++) html += `<th>見出し ${c + 1}</th>`;
+        html += '</tr></thead><tbody>';
+        for (let r = 0; r < rows - 1; r++) {
+          html += '<tr>';
+          for (let c = 0; c < cols; c++) html += '<td>内容</td>';
+          html += '</tr>';
+        }
+        html += '</tbody></table><p><br></p>';
+        restoreSelection();
+        execCmd('insertHTML', html);
+      });
+    }
+
+    // Slash Command Handling
+    function checkSlashCommand() {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const node = range.startContainer;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const textBefore = node.textContent.slice(0, range.startOffset);
+        if (textBefore.endsWith('/')) {
+          const rect = range.getBoundingClientRect();
+          const menu = document.getElementById('slashMenu');
+          menu.style.display = 'block';
+          menu.style.left = Math.min(window.innerWidth - 260, Math.max(12, rect.left)) + 'px';
+          menu.style.top = Math.min(window.innerHeight - 300, rect.bottom + 6) + 'px';
+          return;
+        }
+      }
+      hideSlashMenu();
+    }
+
+    function hideSlashMenu() {
+      document.getElementById('slashMenu').style.display = 'none';
+    }
+
+    function applySlash(type) {
+      hideSlashMenu();
+      const sel = window.getSelection();
+      if (sel.rangeCount) {
+        const range = sel.getRangeAt(0);
+        const node = range.startContainer;
+        if (node.nodeType === Node.TEXT_NODE && range.startOffset > 0) {
+          node.textContent = node.textContent.slice(0, range.startOffset - 1) + node.textContent.slice(range.startOffset);
+          range.setStart(node, Math.max(0, range.startOffset - 1));
+          range.collapse(true);
+        }
+      }
+      if (type === 'H1' || type === 'H2' || type === 'H3') formatBlock(type);
+      else if (type === 'UL') execCmd('insertUnorderedList');
+      else if (type === 'OL') execCmd('insertOrderedList');
+      else if (type === 'TASK') insertTaskCheckbox();
+      else if (type === 'QUOTE') formatBlock('BLOCKQUOTE');
+      else if (type === 'CALLOUT') insertCallout();
+      else if (type === 'CODE') formatBlock('PRE');
+      else if (type === 'HR') execCmd('insertHorizontalRule');
+      else if (type === 'TABLE') {
+        execCmd('insertHTML', '<table><thead><tr><th>項目</th><th>詳細</th><th>備考</th></tr></thead><tbody><tr><td>データ1</td><td>内容</td><td>-</td></tr><tr><td>データ2</td><td>内容</td><td>-</td></tr></tbody></table><p><br></p>');
+      }
+    }
+
+    // Floating Selection Bar
+    function handleFloatingToolbar() {
+      const sel = window.getSelection();
+      const bar = document.getElementById('floatingBar');
+      if (!sel || sel.isCollapsed || !editor.contains(sel.anchorNode)) {
+        bar.style.display = 'none';
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0) {
+        bar.style.display = 'flex';
+        bar.style.left = Math.min(window.innerWidth - 280, Math.max(10, rect.left + rect.width / 2 - 120)) + 'px';
+        bar.style.top = Math.max(56, rect.top - 42) + 'px';
+      }
+    }
+
+    // Outline / TOC
+    function updateOutline() {
+      const container = document.getElementById('outlineContainer');
+      const headings = editor.querySelectorAll('h1, h2, h3');
+      container.innerHTML = '';
+      if (headings.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px;">見出し (H1〜H3) を作成すると自動で目次が生成されます。</div>';
+        return;
+      }
+      headings.forEach((h, idx) => {
+        const item = document.createElement('div');
+        const tag = h.tagName.toLowerCase();
+        item.className = `outline-item outline-${tag}`;
+        item.textContent = h.textContent.trim() || `(無題の見出し ${idx + 1})`;
+        item.onclick = () => {
+          h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        container.appendChild(item);
+      });
+    }
+
+    function insertTOC() {
+      const headings = editor.querySelectorAll('h1, h2, h3');
+      if (headings.length === 0) {
+        showToast('挿入できる見出しがありません');
+        return;
+      }
+      let tocHtml = '<div class="callout-box"><strong>目次</strong><ul>';
+      headings.forEach(h => {
+        const indent = h.tagName === 'H2' ? '　' : (h.tagName === 'H3' ? '　　' : '');
+        tocHtml += `<li>${indent}${escapeHtml(h.textContent.trim())}</li>`;
+      });
+      tocHtml += '</ul></div><p><br></p>';
+      editor.focus();
+      execCmd('insertHTML', tocHtml);
+      showToast('目次を挿入しました');
+    }
+
+    // Live Stats & Goal (Fixed reliable character counting)
+    function updateStats() {
+      const rawText = editor.textContent || '';
+      const totalChars = rawText.replace(/[\r\n]/g, '').length;
+      const noSpaceChars = rawText.replace(/[\s\u3000]/g, '').length;
+      const blockElements = editor.querySelectorAll('p, h1, h2, h3, li, blockquote, pre, tr');
+      const lines = blockElements.length > 0
+        ? Array.from(blockElements).filter(el => (el.textContent || '').trim().length > 0).length
+        : (rawText.trim() ? rawText.split(/\r?\n/).filter(l => l.trim().length > 0).length : 0);
+
+      const genko = (totalChars / 400).toFixed(1);
+      const readMin = Math.max(1, Math.ceil(noSpaceChars / 500));
+
+      document.getElementById('statChars').textContent = totalChars.toLocaleString();
+      document.getElementById('statNoSpace').textContent = noSpaceChars.toLocaleString();
+      document.getElementById('statLines').textContent = lines.toLocaleString();
+      document.getElementById('statGenko').textContent = genko + '枚';
+      document.getElementById('statReadTime').textContent = noSpaceChars === 0 ? '0分' : `約${readMin}分`;
+
+      const footerEl = document.getElementById('footerCursorInfo');
+      if (footerEl) {
+        footerEl.textContent = `文字数: ${noSpaceChars.toLocaleString()}文字 (空白込: ${totalChars.toLocaleString()}文字)`;
+      }
+
+      const goal = Math.max(1, parseInt(document.getElementById('goalInput').value) || 2000);
+      const pct = Math.min(100, Math.round((noSpaceChars / goal) * 100));
+      document.getElementById('goalBar').style.width = pct + '%';
+      document.getElementById('goalPercent').textContent = `${pct}% 達成 (${noSpaceChars.toLocaleString()} / ${goal.toLocaleString()}字)`;
+    }
+
+    function updateSelectionStats() {
+      const sel = window.getSelection();
+      const len = sel ? sel.toString().replace(/[\s\u3000]/g, '').length : 0;
+      document.getElementById('statSelected').textContent = len.toLocaleString() + '文字';
+    }
+
+    // Proofreading Analysis
+    function runProofread() {
+      const text = editor.textContent || '';
+      const sentences = text.split(/[。！？\n]+/).map(s => s.trim()).filter(Boolean);
+      const longSentences = sentences.filter(s => s.length > 80);
+      const raNuki = (text.match(/[見食起寝着出]れる/g) || []);
+      const doubleWords = (text.match(/(することができ|ということができ|まず最初に|一番最初)/g) || []);
+
+      let repeatEndings = 0;
+      for (let i = 1; i < sentences.length; i++) {
+        const prevEnd = sentences[i - 1].slice(-2);
+        const currEnd = sentences[i].slice(-2);
+        if (prevEnd && prevEnd === currEnd) repeatEndings++;
+      }
+
+      const res = document.getElementById('proofreadResult');
+      res.innerHTML = `
+        <div style="background:var(--bg-panel);padding:10px;border-radius:6px;border:1px solid var(--border);">
+          <div>・総文数: <strong>${sentences.length}文</strong></div>
+          <div style="color:${longSentences.length > 0 ? 'var(--warning)' : 'var(--success)'}">
+            ・80文字以上の長文: <strong>${longSentences.length}件</strong>
+          </div>
+          <div style="color:${repeatEndings > 0 ? 'var(--warning)' : 'var(--success)'}">
+            ・文末の連続重複: <strong>${repeatEndings}箇所</strong>
+          </div>
+          <div style="color:${(raNuki.length + doubleWords.length) > 0 ? 'var(--danger)' : 'var(--success)'}">
+            ・表現揺れ/冗長候補: <strong>${raNuki.length + doubleWords.length}件</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    // Find & Replace
+    function clearHighlights() {
+      const marks = editor.querySelectorAll('mark.search-hl');
+      marks.forEach(m => {
+        const textNode = document.createTextNode(m.textContent);
+        m.parentNode.replaceChild(textNode, m);
+      });
+      editor.normalize();
+    }
+
+    function highlightSearch() {
+      clearHighlights();
+      const term = document.getElementById('findInput').value;
+      if (!term) return;
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      let count = 0;
+      nodes.forEach(textNode => {
+        const val = textNode.nodeValue;
+        const idx = val.indexOf(term);
+        if (idx !== -1) {
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let pos = val.indexOf(term, lastIdx);
+          while (pos !== -1) {
+            if (pos > lastIdx) frag.appendChild(document.createTextNode(val.slice(lastIdx, pos)));
+            const mark = document.createElement('mark');
+            mark.className = 'search-hl';
+            mark.style.background = '#fde047';
+            mark.style.color = '#111827';
+            mark.textContent = term;
+            frag.appendChild(mark);
+            count++;
+            lastIdx = pos + term.length;
+            pos = val.indexOf(term, lastIdx);
+          }
+          if (lastIdx < val.length) frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      });
+      showToast(`${count}件見つかりました`);
+    }
+
+    function replaceAllText() {
+      clearHighlights();
+      const findStr = document.getElementById('findInput').value;
+      const repStr = document.getElementById('replaceInput').value;
+      if (!findStr) return;
+
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      let count = 0;
+      nodes.forEach(textNode => {
+        if (textNode.nodeValue.includes(findStr)) {
+          const parts = textNode.nodeValue.split(findStr);
+          count += parts.length - 1;
+          textNode.nodeValue = parts.join(repStr);
+        }
+      });
+      triggerAutoSave();
+      updateStats();
+      showToast(`${count}箇所を一括置換しました`);
+    }
+
+    // Text Transformations
+    function transformText(mode) {
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = walker.nextNode())) {
+        let s = n.nodeValue;
+        if (mode === 'zen2han') {
+          s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        } else if (mode === 'han2zen') {
+          s = s.replace(/[A-Za-z0-9]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0));
+        } else if (mode === 'trimLines') {
+          s = s.replace(/^[ \t　]+|[ \t　]+$/gm, '');
+        } else if (mode === 'punctJa') {
+          s = s.replace(/，/g, '、').replace(/．/g, '。');
+        } else if (mode === 'punctTech') {
+          s = s.replace(/、/g, '，').replace(/。/g, '．');
+        }
+        n.nodeValue = s;
+      }
+      if (mode === 'removeEmptyLines') {
+        editor.innerHTML = editor.innerHTML.replace(/(<p><br><\/p>){2,}/g, '<p><br></p>');
+      }
+      triggerAutoSave();
+      updateStats();
+      showToast('文章整形を適用しました');
+    }
+
+    // Templates & Snippets
+    function applyTemplate(type) {
+      const today = new Date().toLocaleDateString('ja-JP');
+      const templates = {
+        minutes: `<h1>会議議事録</h1>
+<table><tbody><tr><th>日時</th><td>${today} 10:00〜11:00</td><th>場所</th><td>オンライン / 第1会議室</td></tr><tr><th>参加者</th><td colspan="3">〇〇、△△、□□</td></tr></tbody></table>
+<h2>1. 議題・アジェンダ</h2><ul><li>プロジェクト進捗確認</li><li>次回リリースに向けた課題整理</li></ul>
+<h2>2. 決定事項</h2><div class="callout-box"><strong>決定：</strong> 仕様書Ver.2を今週金曜までに確定する。</div>
+<h2>3. ネクストアクション</h2><table><thead><tr><th>タスク内容</th><th>担当者</th><th>期限</th></tr></thead><tbody><tr><td>デザインカンプ最終確認</td><td>〇〇</td><td>今週水曜</td></tr><tr><td>テスト環境構築</td><td>△△</td><td>来週月曜</td></tr></tbody></table>`,
+        proposal: `<h1>新規プロジェクト企画提案書</h1>
+<p><strong>作成日：</strong>${today} / <strong>起案者：</strong>〇〇部 △△</p>
+<h2>1. 背景と課題</h2><p>現在の業務フローにおけるボトルネックを解消し、生産性を向上させる必要があります。</p>
+<h2>2. 提案概要・目的</h2><p>自動化ツールの導入により、月間作業工数の30%削減を目指します。</p>
+<h2>3. 実施スケジュール</h2><table><thead><tr><th>フェーズ</th><th>期間</th><th>主な実施内容</th></tr></thead><tbody><tr><td>Phase 1: 要件定義</td><td>1週目〜2週目</td><td>現状分析と仕様策定</td></tr><tr><td>Phase 2: 試験導入</td><td>3週目〜4週目</td><td>パイロット運用と効果測定</td></tr></tbody></table>
+<h2>4. 期待される効果（KPI）</h2><ul><li>作業時間：月40時間 → 25時間に短縮</li><li>ヒューマンエラー発生率：ゼロ化</li></ul>`,
+        report: `<h1>業務週報（${today}）</h1>
+<h2>1. 今週の主な成果・完了タスク</h2><div class="task-item"><input type="checkbox" checked /><span>クライアント定例資料の作成と提出</span></div><div class="task-item"><input type="checkbox" checked /><span>新規案件の見積書作成</span></div>
+<h2>2. 進行中の課題と対応策</h2><blockquote><strong>課題：</strong>一部データの集計に時間を要している。<br><strong>対策：</strong>テンプレートを標準化し次回より半自動化する。</blockquote>
+<h2>3. 来週の予定</h2><ul><li>新規プロジェクトキックオフミーティング</li><li>月次レポートのまとめ</li></ul>`,
+        press: `<h1>【プレスリリース】新サービス「〇〇」の提供を開始</h1>
+<p><strong>${today}</strong> — 株式会社〇〇は、業務効率を飛躍的に高める新ソリューションの提供を開始いたします。</p>
+<h2>■ サービス開発の背景</h2><p>リモートワークの定着に伴い、場所を問わず高度なドキュメント作成が行える環境が求められています。</p>
+<h2>■ 主な特徴</h2><ol><li>直感的な操作性と高速レスポンス</li><li>多様なフォーマットへの即時変換機能</li></ol>
+<h2>■ 本件に関するお問い合わせ</h2><p>広報担当：info@example.com</p>`,
+        article: `<h1>【構成案】記事タイトルをここに入力</h1>
+<p><strong>想定読者：</strong>業務効率化に関心のあるビジネスパーソン / <strong>目標文字数：</strong>3,000字</p>
+<h2>導入（リード文）</h2><p>読者の悩みに共感し、この記事を読むことで得られるメリットを簡潔に提示します。</p>
+<h2>見出し1：課題の本質とは何か</h2><p>具体的なデータや事例を交えて解説します。</p>
+<h2>見出し2：今日から実践できる3つの解決策</h2><h3>解決策1：ツールの標準化</h3><p>詳細解説...</p><h3>解決策2：テンプレートの活用</h3><p>詳細解説...</p>
+<h2>まとめ</h2><p>記事全体の要点振り返りと、次のアクションへの誘導。</p>`
+      };
+
+      const targetFolder = (currentFolderId !== 'all' && currentFolderId !== 'uncategorized') ? currentFolderId : '';
+      const doc = {
+        id: 'doc_' + Date.now(),
+        folderId: targetFolder,
+        title: 'テンプレート文書 (' + today + ')',
+        content: templates[type],
+        updatedAt: Date.now(),
+        snapshots: []
+      };
+      docs.unshift(doc);
+      persistAllData();
+      renderFolderList();
+      selectDoc(doc.id);
+      showToast('テンプレートから新規作成しました');
+    }
+
+    function insertSnippet(text) {
+      editor.focus();
+      execCmd('insertText', text);
+    }
+
+    // View Modes (Split, Vertical, Focus, Zen)
+    function toggleSplitMarkdown() {
+      const pane = document.getElementById('splitPane');
+      const btn = document.getElementById('btnSplitMd');
+      if (pane.style.display === 'none') {
+        pane.style.display = 'flex';
+        btn.classList.add('active');
+        document.getElementById('sourceTextarea').value = formatHtmlPretty(editor.innerHTML);
+      } else {
+        pane.style.display = 'none';
+        btn.classList.remove('active');
+      }
+    }
+
+    function syncSourceToEditor() {
+      editor.innerHTML = document.getElementById('sourceTextarea').value;
+      triggerAutoSave();
+      updateStats();
+      updateOutline();
+      showToast('ソースコードをエディタへ反映しました');
+    }
+
+    function toggleVerticalMode() {
+      const paper = document.getElementById('paperContainer');
+      const btn = document.getElementById('btnVertical');
+      paper.classList.toggle('vertical-mode');
+      btn.classList.toggle('active');
+    }
+
+    function toggleFocusDim() {
+      const stage = document.getElementById('editorStage');
+      const btn = document.getElementById('btnFocusDim');
+      stage.classList.toggle('focus-dim');
+      btn.classList.toggle('active');
+    }
+
+    function toggleZenMode() {
+      document.body.classList.toggle('zen-mode');
+    }
+
+    function toggleSidebar(side) {
+      const el = document.getElementById(side === 'left' ? 'leftSidebar' : 'rightSidebar');
+      el.classList.toggle('collapsed');
+    }
+
+    function switchLeftTab(tab, btn) {
+      ['docs', 'outline', 'templates'].forEach(t => {
+        document.getElementById('leftTab-' + t).style.display = t === tab ? 'block' : 'none';
+      });
+      btn.parentElement.querySelectorAll('.sidebar-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function switchRightTab(tab, btn) {
+      ['stats', 'tools', 'history'].forEach(t => {
+        document.getElementById('rightTab-' + t).style.display = t === tab ? 'block' : 'none';
+      });
+      btn.parentElement.querySelectorAll('.sidebar-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Snapshots & Scratchpad
+    function saveSnapshot() {
+      const doc = docs.find(d => d.id === currentDocId);
+      if (!doc) return;
+      doc.snapshots = doc.snapshots || [];
+      doc.snapshots.unshift({
+        time: new Date().toLocaleString('ja-JP'),
+        content: editor.innerHTML,
+        chars: (editor.textContent || '').replace(/[\s\u3000]/g, '').length
+      });
+      if (doc.snapshots.length > 15) doc.snapshots.pop();
+      persistAllData();
+      renderSnapshots();
+      showToast('現在の状態をスナップショット保存しました');
+    }
+
+    function renderSnapshots() {
+      const list = document.getElementById('snapshotList');
+      const doc = docs.find(d => d.id === currentDocId);
+      list.innerHTML = '';
+      if (!doc || !doc.snapshots || doc.snapshots.length === 0) {
+        list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">履歴はまだありません。「＋保存」で任意の時点を記録できます。</div>';
+        return;
+      }
+      doc.snapshots.forEach((snap, idx) => {
+        const div = document.createElement('div');
+        div.className = 'tpl-card';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tpl-title">${snap.time}</span>
+            <button class="btn" style="padding:2px 6px;font-size:11px;" onclick="restoreSnapshot(${idx})">復元</button>
+          </div>
+          <div class="tpl-desc">${snap.chars.toLocaleString()}文字</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function restoreSnapshot(idx) {
+      const doc = docs.find(d => d.id === currentDocId);
+      if (!doc || !doc.snapshots[idx]) return;
+      editor.innerHTML = doc.snapshots[idx].content;
+      triggerAutoSave();
+      updateStats();
+      updateOutline();
+      showToast('スナップショットから復元しました');
+    }
+
+    function saveScratchpad() {
+      const val = document.getElementById('scratchpadArea').value;
+      try { localStorage.setItem(SCRATCH_KEY, val); } catch (e) {}
+      saveToIndexedDB(SCRATCH_KEY, val);
+    }
+
+    // Pomodoro Timer
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '開始';
+      } else {
+        btn.textContent = '一時停止';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = '開始';
+            showToast('25分の執筆セッションが完了しました');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 25 * 60;
+      document.getElementById('timerToggleBtn').textContent = '開始';
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    // Import & Export
+    function triggerImportFile() {
+      document.getElementById('fileImportInput').click();
+    }
+
+    function handleFileImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result;
+
+        // Check if JSON full backup
+        if (file.name.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed && Array.isArray(parsed.docs)) {
+              if (Array.isArray(parsed.folders)) folders = parsed.folders;
+              docs = parsed.docs;
+              currentFolderId = 'all';
+              persistAllData();
+              renderFolderList();
+              if (docs.length > 0) selectDoc(docs[0].id);
+              renderDocList();
+              showToast('バックアップから全フォルダ・全文書を復元しました');
+              return;
+            }
+          } catch (err) {}
+        }
+
+        const isHtml = file.name.endsWith('.html');
+        const htmlContent = isHtml ? text : text.split(/\r?\n/).map(line => `<p>${escapeHtml(line) || '<br>'}</p>`).join('');
+        const targetFolder = (currentFolderId !== 'all' && currentFolderId !== 'uncategorized') ? currentFolderId : '';
+        const newDoc = {
+          id: 'doc_' + Date.now(),
+          folderId: targetFolder,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          content: htmlContent,
+          updatedAt: Date.now(),
+          snapshots: []
+        };
+        docs.unshift(newDoc);
+        persistAllData();
+        renderFolderList();
+        selectDoc(newDoc.id);
+        showToast(`「${file.name}」を読み込みました`);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openExportModal() {
+      flushSyncSave();
+      document.getElementById('exportModal').style.display = 'flex';
+    }
+    function closeExportModal() {
+      document.getElementById('exportModal').style.display = 'none';
+    }
+
+    function exportFile(type) {
+      const title = titleInput.value.trim() || 'document';
+      let blobContent = '';
+      let mime = 'text/plain;charset=utf-8';
+      let ext = type;
+
+      if (type === 'txt') {
+        blobContent = editor.innerText;
+      } else if (type === 'md') {
+        blobContent = htmlToMarkdown(editor);
+      } else if (type === 'html') {
+        mime = 'text/html;charset=utf-8';
+        blobContent = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.8;color:#1f2937;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #cbd5e1;padding:8px;}blockquote{border-left:4px solid #4f46e5;padding-left:14px;color:#4b5563;}</style></head><body>${editor.innerHTML}</body></html>`;
+      } else if (type === 'doc') {
+        mime = 'application/msword;charset=utf-8';
+        blobContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>${escapeHtml(title)}</title></head><body>${editor.innerHTML}</body></html>`;
+      }
+
+      const blob = new Blob([blobContent], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${title}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeExportModal();
+      showToast(`${title}.${ext} をダウンロードしました`);
+    }
+
+    function exportFullBackup() {
+      flushSyncSave();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        folders,
+        docs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `aether_backup_${dateStamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeExportModal();
+      showToast('全フォルダ・全文書のバックアップファイルを保存しました');
+    }
+
+    function copyAllPlain() {
+      const ta = document.createElement('textarea');
+      ta.value = editor.innerText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      closeExportModal();
+      showToast('本文テキストをクリップボードにコピーしました');
+    }
+
+    function htmlToMarkdown(root) {
+      let md = '';
+      root.childNodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          md += node.textContent;
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const tag = node.tagName;
+          const txt = node.innerText.trim();
+          if (tag === 'H1') md += `# ${txt}\n\n`;
+          else if (tag === 'H2') md += `## ${txt}\n\n`;
+          else if (tag === 'H3') md += `### ${txt}\n\n`;
+          else if (tag === 'BLOCKQUOTE') md += `> ${txt}\n\n`;
+          else if (tag === 'PRE') md += "```\n" + txt + "\n```\n\n";
+          else if (tag === 'HR') md += `---\n\n`;
+          else if (tag === 'UL') {
+            node.querySelectorAll('li').forEach(li => md += `- ${li.innerText.trim()}\n`);
+            md += '\n';
+          } else if (tag === 'OL') {
+            node.querySelectorAll('li').forEach((li, i) => md += `${i + 1}. ${li.innerText.trim()}\n`);
+            md += '\n';
+          } else if (txt) {
+            md += `${txt}\n\n`;
+          }
+        }
+      });
+      return md.trim();
+    }
+
+    // Selection & Custom Prompt Helpers
+    function saveSelection() {
+      const sel = window.getSelection();
+      if (sel.rangeCount > 0) savedRange = sel.getRangeAt(0);
+    }
+
+    function restoreSelection() {
+      if (savedRange) {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+    }
+
+    function openCustomPrompt(title, bodyHtml, onConfirm) {
+      document.getElementById('promptTitle').textContent = title;
+      document.getElementById('promptBody').innerHTML = bodyHtml;
+      document.getElementById('promptModal').style.display = 'flex';
+      const btn = document.getElementById('promptConfirmBtn');
+      btn.onclick = () => {
+        onConfirm();
+        closePromptModal();
+      };
+    }
+
+    function closePromptModal() {
+      document.getElementById('promptModal').style.display = 'none';
+    }
+
+    function formatHtmlPretty(html) {
+      return html.replace(/></g, '>\n<');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.display = 'none'; }, 2400);
+    }
+  </script>
+</body>
+</html>
+
